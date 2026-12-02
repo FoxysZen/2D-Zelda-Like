@@ -84,6 +84,7 @@ void RenderEngine::render(GameLogic *game)
     const int mapHeight = map->mapHeight;
     const int tileSize = map->tileSize;
     const std::string mapAtlas = map->atlas;
+    setMapAtlas(mapAtlas);
 
     // Camera Bounds for Tile Culling
     SDL_Rect viewPort = game->getCamera()->getViewPort();
@@ -246,6 +247,39 @@ void RenderEngine::render(GameLogic *game)
                      0.0, nullptr, flip);
     }
 
+    // Render top layer map
+    for (int y = startY; y < endY; ++y)
+    {
+        for (int x = startX; x < endX; ++x)
+        {
+            // Base Tiles
+            uint16_t tileId = map->topMap[y * mapWidth + x];
+            if (tileId == 0) continue;
+
+            int animate = hasAnimation(tileId);
+
+            int animationFrame = 
+                game->getTileMap()->getAnimationFrameIndex(is2FrameAnimation(tileId));
+            
+            // Tile position in the PNG
+            int i = (tileId + animationFrame * animate) % tilesPerRow * tileSize;
+            int j = (tileId + animationFrame * animate) / tilesPerRow * tileSize;
+            SDL_Rect tileTexture = {i, j, tileSize, tileSize};
+
+            // Tile position in the world space.
+            int posX = x * tileSize;
+            int posY = y * tileSize;
+            SDL_Rect tilePos = {
+                (posX - viewPort.x) * scale,
+                (posY - viewPort.y) * scale,
+                tileSize * scale,
+                tileSize * scale
+            };
+
+            SDL_RenderCopy(renderer, atlases[mapAtlas], &tileTexture, &tilePos);
+        }
+    }
+
     // Render Debug
     if (game->isInDebugMode())
     {
@@ -349,6 +383,13 @@ bool RenderEngine::is2FrameAnimation(uint16_t tileId) const
         case redMushroom:
 
         case waterFull:
+
+        case groundLitTorch:
+        case groundFlameTorch:
+        case alchemicCircleUL:
+        case alchemicCircleUR:
+        case alchemicCircleDL:
+        case alchemicCircleDR:
             single = false;
             break;
         default:
@@ -363,34 +404,61 @@ int RenderEngine::hasAnimation(uint16_t tileId) const
 {
     bool animated = false;
 
-    switch (tileId)
+    if (currentMapAtlas == OVER_WORLD_01)
     {
-        case waterFull:
-
-        case waterInsideCornerUL:
-        case waterInsideCornerDL:
-        case waterInsideCornerUR:
-        case waterInsideCornerDR:
-
-        case waterOutsideCornerUL:
-        case waterOutsideCornerDL:
-        case waterOutsideCornerUR:
-        case waterOutsideCornerDR:
-
-        case waterSideU:
-        case waterSideL:
-        case waterSideR:
-        case waterSideD:
-
-        case blueFlower:
-        case whiteFlower:
-        case redMushroom:
-            animated = true;
-            break;
-        default:
-            animated = false;
-            break;
+        switch (tileId)
+        {
+            case waterFull:
+            
+            case waterInsideCornerUL:
+            case waterInsideCornerDL:
+            case waterInsideCornerUR:
+            case waterInsideCornerDR:
+            
+            case waterOutsideCornerUL:
+            case waterOutsideCornerDL:
+            case waterOutsideCornerUR:
+            case waterOutsideCornerDR:
+            
+            case waterSideU:
+            case waterSideL:
+            case waterSideR:
+            case waterSideD:
+            
+            case blueFlower:
+            case whiteFlower:
+            case redMushroom:
+                animated = true;
+                break;
+            default:
+                animated = false;
+                break;
+        }
+    }
+    else if (currentMapAtlas == DUNGEON_01)
+    {
+        switch (tileId)
+        {
+            case groundLitTorch:
+            case groundFlameTorch:
+            case alchemicCircleUL:
+            case alchemicCircleUR:
+            case alchemicCircleDL:
+            case alchemicCircleDR:
+                animated = true;
+                break;
+            default:
+                animated = false;
+                break;
+        }
     }
 
     return animated;
+}
+
+void RenderEngine::setMapAtlas(const std::string &s)
+{
+    if (s == "assets/worldAtlas_1.png") currentMapAtlas = OVER_WORLD_01;
+    else if (s == "assets/dungeonAtlas_1.png") currentMapAtlas = DUNGEON_01;
+    else currentMapAtlas = OVER_WORLD_01;
 }

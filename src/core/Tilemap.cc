@@ -14,6 +14,10 @@ void Tilemap::loadTileMap(const std::string &name)
     {
         LevelManager::getTestSecretMap(currentMap);
     }
+    else if (name == "testDungeon")
+    {
+        LevelManager::getTestDungeonMap(currentMap);
+    }
     else
     {
         std::cerr << "Map: " << name << " does not exist." << std::endl;

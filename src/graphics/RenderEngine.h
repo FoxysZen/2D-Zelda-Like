@@ -13,6 +13,12 @@
 #include <string>
 #include <unordered_map>
 
+enum Atlas
+{
+    OVER_WORLD_01,
+    DUNGEON_01
+};
+
 /**
  * @brief Handles window creation, SDL renderer setup, and drawing operations.
  */
@@ -76,12 +82,20 @@ class RenderEngine
          * @return int 1 if has animation, otherwise 0.
          */
         int hasAnimation(uint16_t tileId) const;
+        /**
+         * @brief Sets the current map atlas enum.
+         * 
+         * @param s The name of the current atlas png.
+         */
+        void setMapAtlas(const std::string &s);
         
         SDL_Window *window;
         SDL_Renderer *renderer;
 
         int scale;
         int screenWidth, screenHeight;
+
+        Atlas currentMapAtlas = OVER_WORLD_01;
 
         std::unordered_map<std::string, SDL_Texture*> atlases;
 
@@ -110,6 +124,15 @@ class RenderEngine
         static constexpr uint16_t redMushroom = 38;
         static constexpr uint16_t bush = 10;
         static constexpr uint16_t cutBush = 41;
+
+        // Dungeon
+        static constexpr uint16_t groundFlameTorch = 4;
+        static constexpr uint16_t groundLitTorch = 20;
+
+        static constexpr uint16_t alchemicCircleUL = 8;
+        static constexpr uint16_t alchemicCircleUR = 12;
+        static constexpr uint16_t alchemicCircleDL = 24;
+        static constexpr uint16_t alchemicCircleDR = 28;
 
         // Hitboxes
         // Interactable (Blue)

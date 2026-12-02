@@ -17,7 +17,7 @@ void GameLogic::init(int _scale, int _screenWidth, int _screenHeight,
     input = &_inputManager;
 
     initPlayer();
-    loadLevel("test");
+    loadLevel("testDungeon");
 
     const MapData *currentMap = tilemap.getCurrentMap();
     camera.init(
@@ -235,7 +235,7 @@ void GameLogic::initPlayer()
 {
     SDL_Rect sprite = {0, 0, 16, 16};
 
-    player.init(sprite, {32, 32, 16, 16}, {3, 10, 10, 5});
+    player.init(sprite, {96, 96, 16, 16}, {3, 10, 10, 5});
 }
 
 void GameLogic::registerTriggerInGrid(TriggerZone *trigger)
