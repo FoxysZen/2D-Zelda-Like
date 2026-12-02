@@ -47,7 +47,7 @@ class RenderEngine
          * @brief Loads a texture atlas and stores it in the vector of atlases.
          * 
          * @param texture The name of the texture atlas file.
-         * @return 0 if loading succeeded, 1 if an SDL error occurred.
+         * @return 0 if loading succeeded, -1 if an SDL error occurred.
          */
         int loadTexture(const std::string &texture);
 

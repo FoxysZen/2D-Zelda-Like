@@ -66,7 +66,7 @@ int RenderEngine::loadTexture(const std::string &texture)
     {
         std::cerr << "Error loading texture '" << texture << "': " 
             << SDL_GetError() << std::endl;
-        return 1;
+        return -1;
     }
     atlases[texture] = atlas;
 
@@ -461,4 +461,9 @@ void RenderEngine::setMapAtlas(const std::string &s)
     if (s == "assets/worldAtlas_1.png") currentMapAtlas = OVER_WORLD_01;
     else if (s == "assets/dungeonAtlas_1.png") currentMapAtlas = DUNGEON_01;
     else currentMapAtlas = OVER_WORLD_01;
+
+    if (atlases.find(s) == atlases.end()) // If the texture is not loaded
+    {
+        loadTexture(s);
+    }
 }
