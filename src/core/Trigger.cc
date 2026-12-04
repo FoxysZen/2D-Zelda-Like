@@ -1,7 +1,7 @@
 #include "Trigger.h"
 #include <SDL2/SDL_rect.h>
 
-TriggerZone::TriggerZone(uint8_t _tileId, const SDL_Rect &_position,
+TriggerZone::TriggerZone(uint16_t _tileId, const SDL_Rect &_position,
                          bool _enabled, const SDL_Rect &_area,
                          const SDL_Rect &_spawnPos, TriggerCallback _action, 
                          TriggerType _type, bool _oneShot, bool _isActive)
@@ -25,7 +25,13 @@ void TriggerZone::checkCollisions(const SDL_Rect &collider,
 {
     if (!isActive || !enabled) return;
 
-    bool colliding = SDL_HasIntersection(&collider, &area);
+    SDL_Rect areaInWorldPos = {
+        position.x + area.x,
+        position.y + area.y,
+        area.w,
+        area.h
+    };
+    bool colliding = SDL_HasIntersection(&collider, &areaInWorldPos);
 
     if (isAttackCollider)
     {
@@ -78,7 +84,7 @@ const SDL_Rect *TriggerZone::getArea() const
     return &area;
 }
 
-uint8_t TriggerZone::getTileId() const
+uint16_t TriggerZone::getTileId() const
 {
     return tileId;
 }
@@ -93,7 +99,7 @@ const SDL_Rect *TriggerZone::getSpawnPos() const
     return &spawnPos;
 }
 
-void TriggerZone::setTileId(uint8_t newTileId)
+void TriggerZone::setTileId(uint16_t newTileId)
 {
     tileId = newTileId;
 }

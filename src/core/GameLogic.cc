@@ -17,7 +17,8 @@ void GameLogic::init(int _scale, int _screenWidth, int _screenHeight,
     input = &_inputManager;
 
     initPlayer();
-    loadLevel("testDungeon");
+    //loadLevel("testDungeon");
+    loadLevel("test");
 
     const MapData *currentMap = tilemap.getCurrentMap();
     camera.init(
@@ -241,15 +242,19 @@ void GameLogic::initPlayer()
 void GameLogic::registerTriggerInGrid(TriggerZone *trigger)
 {
     const SDL_Rect *area = trigger->getArea();
+    const SDL_Rect *pos  = trigger->getPosition();
 
     const int tileSize = tilemap.getCurrentMap()->tileSize;
     const int mapWidth  = tilemap.getCurrentMap()->mapWidth;
     const int mapHeight = tilemap.getCurrentMap()->mapHeight;
 
-    int startX = std::max(0, area->x / tileSize);
-    int startY = std::max(0, area->y / tileSize);
-    int endX   = std::min(mapWidth - 1,  (area->x + area->w - 1) / tileSize);
-    int endY   = std::min(mapHeight - 1, (area->y + area->h - 1) / tileSize);
+    int worldX = pos->x + area->x;
+    int worldY = pos->y + area->y;
+
+    int startX = std::max(0, worldX / tileSize);
+    int startY = std::max(0, worldY / tileSize);
+    int endX   = std::min(mapWidth - 1,  (worldX + area->w - 1) / tileSize);
+    int endY   = std::min(mapHeight - 1, (worldY + area->h - 1) / tileSize);
 
     for (int y = startY; y <= endY; ++y) 
     {
@@ -329,6 +334,8 @@ void GameLogic::checkTriggerCollisions()
         int sEndY   = std::min(mapHeight - 1, 
                                (swordWorldHitbox.y + swordWorldHitbox.h - 1) / tileSize);
 
+        std::unordered_set<TriggerZone*> checkedAttackTriggers;
+
         for (int y = sStartY; y <= sEndY; ++y)
         {
             for (int x = sStartX; x <= sEndX; ++x)
@@ -336,7 +343,7 @@ void GameLogic::checkTriggerCollisions()
                 int index = y * mapWidth + x;
                 for (TriggerZone *trigger : triggerGrid[index])
                 {
-                    if (checkedTriggers.insert(trigger).second)
+                    if (checkedAttackTriggers.insert(trigger).second)
                     {
                         trigger->checkCollisions(swordWorldHitbox, false, true);
                     }
@@ -415,17 +422,11 @@ TriggerZone GameLogic::createTriggerFromData(const ObjectData &data)
             break;
     }
 
-    SDL_Rect position = data.position;
-    position.x += data.trigger.area.x;
-    position.y += data.trigger.area.y;
-    position.w  = data.trigger.area.w;
-    position.h  = data.trigger.area.h;
-
     return TriggerZone(
         data.tileId,
         data.position,
         data.enabled,
-        position,
+        data.trigger.area,
         data.trigger.spawnPos,
         action,
         data.trigger.type,
@@ -449,8 +450,10 @@ TriggerZone GameLogic::createBushTrigger(int i, int width, int tileSize,
         //    drawParticle(...);
         //};
         action = [this, i](TriggerZone *self) {
-            MapData *map = this->tilemap.getCurrentMapMutable();
-            map->decorationMap[i] = BUSH_TILE + 1;
+            if (MapData *map = this->tilemap.getCurrentMapMutable())
+            {
+                map->decorationMap[i] = BUSH_TILE + 1;
+            }
             self->setTileId(self->getTileId() + 1);
             // Drop item
         };
@@ -462,23 +465,22 @@ TriggerZone GameLogic::createBushTrigger(int i, int width, int tileSize,
         };
     }
 
-    int margin = 2;
     return TriggerZone(
         BUSH_TILE,
-        {
+        { // Position
             x,
             y,
             tileSize,
             tileSize
         },
         true,
-        {
-            x + margin,
-            y + margin,
-            tileSize - (margin * 2),
-            tileSize - (margin * 2)
+        { // Area
+            0,
+            0,
+            tileSize,
+            tileSize
         },
-        { 0, 0, 0, 0 },
+        { 0, 0, 0, 0 }, // Spawn Pos
         action,
         type,
         oneShot,

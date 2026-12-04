@@ -24,7 +24,7 @@ enum TriggerType
 class TriggerZone
 {
     public:
-        TriggerZone(uint8_t _tileId, const SDL_Rect &_position, bool _enabled, 
+        TriggerZone(uint16_t _tileId, const SDL_Rect &_position, bool _enabled, 
                     const SDL_Rect &_area, const SDL_Rect &_spawnPos, 
                     TriggerCallback _action, TriggerType _type, bool _oneShot, 
                     bool _isActive);
@@ -50,7 +50,7 @@ class TriggerZone
          * 
          * @return uint8_t
          */
-        uint8_t getTileId() const;
+        uint16_t getTileId() const;
         /**
          * @brief Gets the position of the object.
          * 
@@ -68,7 +68,7 @@ class TriggerZone
          * 
          * @param newTileId The new id of the tile.
          */
-        void setTileId(uint8_t newTileId);
+        void setTileId(uint16_t newTileId);
         /**
          * @brief Changes the enabled variable.
          * 
@@ -90,7 +90,7 @@ class TriggerZone
         void triggerAction();
 
         // Object data
-        uint8_t tileId = 0;
+        uint16_t tileId = 0;
         SDL_Rect position { 0, 0, 0, 0 };
         bool enabled = true; // Object visibility
         

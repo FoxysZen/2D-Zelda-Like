@@ -1,5 +1,6 @@
 #include "RenderEngine.h"
 #include <SDL2/SDL_rect.h>
+#include <cstdint>
 
 RenderEngine::RenderEngine() {}
 RenderEngine::~RenderEngine() {}
@@ -310,21 +311,51 @@ void RenderEngine::render(GameLogic *game)
         drawHitbox(playerWorldHitbox, *game->getCamera(), green);
 
         // Objects
-        const MapData *mapData = game->getTileMap()->getCurrentMap();
-        int size = mapData->objectMap.size();
+        //const MapData *mapData = game->getTileMap()->getCurrentMap();
+        //int size = mapData->objectMap.size();
+        //for (int i = 0; i < size; ++i)
+        //{
+        //    const SDL_Rect *trigger = &mapData->objectMap[i].trigger.area;
+        //    const SDL_Rect *position = &mapData->objectMap[i].position;
+        //    SDL_Rect objectHitbox = {
+        //        position->x + trigger->x,
+        //        position->y + trigger->y,
+        //        trigger->w,
+        //        trigger->h
+        //    };
+        //    SDL_Color color = { 255, 255, 255, 255 };
+//
+        //    switch (mapData->objectMap[i].tileId)
+        //    {
+        //        case TRAP:
+        //            color = { 255, 0, 0, 255 };
+        //            break;
+        //        case CHEST:
+        //        case SIGN_NORMAL:
+        //        case SIGN_MOSSED:
+        //            color = { 0, 255, 255, 255 };
+        //            break;
+        //        case WARP_OPEN_CAVE_GND:
+        //        case WARP_OPEN_CAVE_WTR:
+        //        case WARP_OPEN_CAVE_MFT:
+        //            color = { 255, 0, 255, 255 };
+        //            break;
+        //        case bush:
+        //            color = { 0, 0, 255, 255 };
+        //            break;
+        //    }
+//
+        //    drawHitbox(objectHitbox, *game->getCamera(), color);
+        //}
+
+        // Triggers
+        const std::vector<TriggerZone> *objMap = game->getObjectMap();
+        int size = objMap->size();
         for (int i = 0; i < size; ++i)
         {
-            const SDL_Rect *trigger = &mapData->objectMap[i].trigger.area;
-            const SDL_Rect *position = &mapData->objectMap[i].position;
-            SDL_Rect objectHitbox = {
-                position->x + trigger->x,
-                position->y + trigger->y,
-                trigger->w,
-                trigger->h
-            };
+            uint16_t tileId = (*objMap)[i].getTileId();
             SDL_Color color = { 255, 255, 255, 255 };
-
-            switch (mapData->objectMap[i].tileId)
+            switch (tileId)
             {
                 case TRAP:
                     color = { 255, 0, 0, 255 };
@@ -339,9 +370,23 @@ void RenderEngine::render(GameLogic *game)
                 case WARP_OPEN_CAVE_MFT:
                     color = { 255, 0, 255, 255 };
                     break;
+                case bush:
+                    color = { 0, 0, 255, 255 };
+                    break;
             }
 
-            drawHitbox(objectHitbox, *game->getCamera(), color);
+            if (color.a == 0) continue;
+
+            const SDL_Rect *trigger = (*objMap)[i].getArea();
+            const SDL_Rect *position = (*objMap)[i].getPosition();
+            SDL_Rect triggerHitbox = {
+                position->x + trigger->x,
+                position->y + trigger->y,
+                trigger->w,
+                trigger->h
+            };
+
+            drawHitbox(triggerHitbox, *game->getCamera(), color);
         }
     }
 
