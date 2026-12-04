@@ -12,7 +12,7 @@ enum Axis
 };
 
 /**
- * @brief Detects and corrects all the colisions.
+ * @brief Detects and corrects all the collisions.
  */
 class PhysicsSystem
 {
@@ -21,18 +21,18 @@ class PhysicsSystem
         ~PhysicsSystem();
 
         /**
-         * @brief Checks the colision between the player and the map.
+         * @brief Checks the collision between the player and the map.
          * 
          * @param colA Collider of the player.
          * @param map  MapData with the data of the current map.
          * 
          * @return true If there was a collision, otherwise false.
          */
-        bool checkMapColisions(SDL_Rect &colA, const MapData &map, Axis axis);
+        bool checkMapCollisions(SDL_Rect &colA, const MapData &map, Axis axis);
 
     private:
         /**
-         * @brief Resolves the colision of a collider and a block.
+         * @brief Resolves the collision of a collider and a block.
          * 
          * @param colA     Collider of the object.
          * @param tileRect SDL_Rect of the block.
@@ -41,7 +41,7 @@ class PhysicsSystem
         void resolveBlockCollision(SDL_Rect &colA, const SDL_Rect &tileRect, 
                                    Axis axis);
         /**
-         * @brief Resolves the colision of a collider and a slope.
+         * @brief Resolves the collision of a collider and a slope.
          * 
          * @param colA      Collider of the object.
          * @param tileRect  SDL_Rect of the block.

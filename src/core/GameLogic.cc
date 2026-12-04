@@ -202,7 +202,7 @@ void GameLogic::handlePlayerMovement(float dirX, float dirY)
 
     player.move(dirX, dirY, deltaTime);
 
-    const SDL_Rect *colliderOffset = player.getColision();
+    const SDL_Rect *colliderOffset = player.getCollision();
     const SDL_Rect *playerPos = player.getPosition();
 
     SDL_Rect colX = {
@@ -212,7 +212,7 @@ void GameLogic::handlePlayerMovement(float dirX, float dirY)
         colliderOffset->h
     };
 
-    if (physics.checkMapColisions(colX, *tilemap.getCurrentMap(), Axis::X))
+    if (physics.checkMapCollisions(colX, *tilemap.getCurrentMap(), Axis::X))
     {
         player.setPositionX(colX.x - colliderOffset->x);
     }
@@ -225,7 +225,7 @@ void GameLogic::handlePlayerMovement(float dirX, float dirY)
         colliderOffset->h
     };
 
-    if (physics.checkMapColisions(colY, *tilemap.getCurrentMap(), Axis::Y))
+    if (physics.checkMapCollisions(colY, *tilemap.getCurrentMap(), Axis::Y))
     {
         player.setPositionY(colY.y - colliderOffset->y);
     }
@@ -263,7 +263,7 @@ void GameLogic::registerTriggerInGrid(TriggerZone *trigger)
 
 void GameLogic::checkTriggerCollisions()
 {
-    const SDL_Rect *colOffset = player.getColision();
+    const SDL_Rect *colOffset = player.getCollision();
     const SDL_Rect *playerPos = player.getPosition();
 
     SDL_Rect playerWorldHitbox = {
@@ -298,7 +298,7 @@ void GameLogic::checkTriggerCollisions()
             {
                 if (checkedTriggers.insert(trigger).second) 
                 {
-                    trigger->checkColisions(playerWorldHitbox, actionPressed, 
+                    trigger->checkCollisions(playerWorldHitbox, actionPressed, 
                                             false);
                 }
             }
@@ -315,19 +315,19 @@ void GameLogic::checkTriggerCollisions()
 
         const SDL_Rect swordHitbox = player.getSwordHitbox(); 
 
-        SDL_Rect swordWordlHitbox = {
+        SDL_Rect swordWorldHitbox = {
             playerPos->x + swordHitbox.x,
             playerPos->y + swordHitbox.y,
             swordHitbox.w,
             swordHitbox.h
         };
 
-        int sStartX = std::max(0, swordWordlHitbox.x / tileSize);
-        int sStartY = std::max(0, swordWordlHitbox.y / tileSize);
+        int sStartX = std::max(0, swordWorldHitbox.x / tileSize);
+        int sStartY = std::max(0, swordWorldHitbox.y / tileSize);
         int sEndX   = std::min(mapWidth - 1, 
-                               (swordWordlHitbox.x + swordWordlHitbox.w - 1) / tileSize);
+                               (swordWorldHitbox.x + swordWorldHitbox.w - 1) / tileSize);
         int sEndY   = std::min(mapHeight - 1, 
-                               (swordWordlHitbox.y + swordWordlHitbox.h - 1) / tileSize);
+                               (swordWorldHitbox.y + swordWorldHitbox.h - 1) / tileSize);
 
         for (int y = sStartY; y <= sEndY; ++y)
         {
@@ -338,7 +338,7 @@ void GameLogic::checkTriggerCollisions()
                 {
                     if (checkedTriggers.insert(trigger).second)
                     {
-                        trigger->checkColisions(swordWordlHitbox, false, true);
+                        trigger->checkCollisions(swordWorldHitbox, false, true);
                     }
                 }
             }

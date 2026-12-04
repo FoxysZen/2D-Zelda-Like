@@ -75,11 +75,11 @@ class Player
          */
         const SDL_Rect *getPosition() const;
         /**
-         * @brief Gets the Colision bounds of the player.
+         * @brief Gets the Collision bounds of the player.
          * 
          * @return Constant pointer to the Rect
          */
-        const SDL_Rect *getColision() const;
+        const SDL_Rect *getCollision() const;
         /**
          * @brief Gets the SDL_Rect of the position of the sprite of the player.
          * 
@@ -163,7 +163,7 @@ class Player
         /**
          * @brief Substracts amount to the Player health.
          * 
-         * @param amount The amount of damage recibed.
+         * @param amount The amount of damage received.
          */
         void takeDamage(int amount);
         /**
@@ -185,7 +185,7 @@ class Player
         // Logic
         SDL_Rect spritePos;
         SDL_Rect position = {32, 32, SPRITE_SIZE, SPRITE_SIZE};
-        SDL_Rect colision = { 8, 24, 16,  8};
+        SDL_Rect collision = {3, 10, 10, 5};
         float rawPosX = 32.0f, rawPosY = 32.0f;
         float subX = 0.0f, subY = 0.0f;
         float speed = 90.0f; // px/s
@@ -195,50 +195,34 @@ class Player
         int attackReach = 16;
         int attackThickness = 32;
         const std::vector<std::pair<int, int>> swordSpriteOffsetFront = {
-            { -12,  0 },
-            { -10,  9 },
-            {  -5, 11 },
-            {   1, 13 },
-            {  11, 14 },
-            {  13, 14 },
-            {  16,  9 },
-            {  14,  4 },
+            {  0, 0 },
+            { -5, 4 },
+            { -5, 4 },
+            { -5, 4 }
         };
         const std::vector<std::pair<int, int>> swordSpriteOffsetLeft = {
             {  -4, 14 },
-            {  -5, 13 },
-            { -13, 14 },
-            { -15,  7 },
-            { -14,  0 },
             { -13,  0 },
             { -10, -5 },
             {  -7, -5 }
         };
         const std::vector<std::pair<int, int>> swordSpriteOffsetRight = {
-            {  4, 14 },
-            {  5, 13 },
-            { 13, 14 },
-            { 15,  7 },
-            { 14,  0 },
-            { 13,  0 },
-            { 10, -5 },
-            {  7, -5 },
+            {  0, 0 },
+            { -3, 5 },
+            { -2, 5 },
+            { -2, 5 }
         };
         const std::vector<std::pair<int, int>> swordSpriteOffsetBack = {
-            {  11,  1 },
-            {   9,  1 },
-            {   9, -6 },
-            {   0, -8 },
-            { -12, -9 },
-            { -15, -8 },
-            { -17, -3 },
-            { -18,  3 },
+            {  0,  0 },
+            { -3, -8 },
+            { -3, -8 },
+            { -3, -8 }
         };
 
         int animationFrame = 0;
 
         // Not const so so that the appearance can be changed in-game.
-        std::string currentAtlas = "assets/playerAtlas_16x16.png";
+        std::string currentAtlas = "assets/playerAtlas.png";
 
         PlayerStateMachine state = IDLE;
         Direction direction = FRONT;
@@ -252,6 +236,6 @@ class Player
         const uint8_t IDLE_FRAMES = 4;
         const uint8_t WALK_FRAMES = 4;
         const uint8_t DEFEAT_FRAMES = 6;
-        const uint8_t ATTACK_FRAMES = 8;
+        const uint8_t ATTACK_FRAMES = 4;
         const uint8_t ITEM_HOLD_FRAMES = 2;
 };

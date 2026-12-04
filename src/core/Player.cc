@@ -11,7 +11,7 @@ int Player::init(const SDL_Rect &_spritePos, const SDL_Rect &_pos,
     position = _pos;
     rawPosX = _pos.x;
     rawPosY = _pos.y;
-    colision = _col;
+    collision = _col;
 
     return 0;
 }
@@ -107,9 +107,9 @@ const SDL_Rect *Player::getPosition() const
     return &position;
 }
 
-const SDL_Rect *Player::getColision() const
+const SDL_Rect *Player::getCollision() const
 {
-    return &colision;
+    return &collision;
 }
 
 const SDL_Rect Player::getSpritePos() const
@@ -160,8 +160,8 @@ const SDL_Rect Player::getSwordHitbox() const
 {
     SDL_Rect swordHitbox;
 
-    const int footCenterX = 16; // 8 + 16/2 (colision x)
-    const int footCenterY = 28; // 24 + 8/2 (colision y)
+    const int footCenterX = 8; // collision x
+    const int footCenterY = 12; // collision y
 
     switch (direction)
     {
@@ -213,7 +213,7 @@ float Player::getAnimationRate() const
             rate = 0.125f;
             break;
         case PlayerStateMachine::ATTACKING:
-            rate = 0.035f;
+            rate = 0.125f;
             break;
         default:
             rate = 0.125f;

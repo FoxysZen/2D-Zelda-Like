@@ -20,8 +20,8 @@ TriggerZone::TriggerZone(uint8_t _tileId, const SDL_Rect &_position,
 
 TriggerZone::~TriggerZone() {}
 
-void TriggerZone::checkColisions(const SDL_Rect &collider, 
-                                 bool actionKeyPressed, bool isAttackCollider)
+void TriggerZone::checkCollisions(const SDL_Rect &collider, 
+                                  bool actionKeyPressed, bool isAttackCollider)
 {
     if (!isActive || !enabled) return;
 

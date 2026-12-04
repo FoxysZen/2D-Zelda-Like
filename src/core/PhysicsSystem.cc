@@ -3,7 +3,7 @@
 PhysicsSystem::PhysicsSystem() {}
 PhysicsSystem::~PhysicsSystem() {}
 
-bool PhysicsSystem::checkMapColisions(SDL_Rect &colA, const MapData &map, 
+bool PhysicsSystem::checkMapCollisions(SDL_Rect &colA, const MapData &map, 
                                       Axis axis)
 {
     const int tileSize = map.tileSize;
@@ -32,9 +32,9 @@ bool PhysicsSystem::checkMapColisions(SDL_Rect &colA, const MapData &map,
             if (j < 0 || j >= map.mapHeight)
                 continue;
 
-            uint16_t tile = map.colisionMap[j * map.mapWidth + i];
+            uint16_t tile = map.collisionMap[j * map.mapWidth + i];
 
-            if (tile == 0) // No colision
+            if (tile == 0) // No collision
                 continue;
 
             SDL_Rect tileRect = {

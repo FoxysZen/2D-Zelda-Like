@@ -35,9 +35,9 @@ class TriggerZone
          * 
          * @param collider The collider of the player.
          */
-        void checkColisions(const SDL_Rect &collider, 
-                            bool actionKeyPressed = true, 
-                            bool isAttackCollider = false);
+        void checkCollisions(const SDL_Rect &collider, 
+                             bool actionKeyPressed = true, 
+                             bool isAttackCollider = false);
 
         /**
          * @brief Returns the area of the trigger.
