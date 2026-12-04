@@ -322,12 +322,12 @@ void GameLogic::checkTriggerCollisions()
             swordHitbox.h
         };
 
-        int sStartX = std::max(0, swordWorldHitbox.x / tileSize);
-        int sStartY = std::max(0, swordWorldHitbox.y / tileSize);
+        int sStartX = std::max(0, swordWorldHitbox.x * tileSize);
+        int sStartY = std::max(0, swordWorldHitbox.y * tileSize);
         int sEndX   = std::min(mapWidth - 1, 
-                               (swordWorldHitbox.x + swordWorldHitbox.w - 1) / tileSize);
+                               (swordWorldHitbox.x + swordWorldHitbox.w - 1) * tileSize);
         int sEndY   = std::min(mapHeight - 1, 
-                               (swordWorldHitbox.y + swordWorldHitbox.h - 1) / tileSize);
+                               (swordWorldHitbox.y + swordWorldHitbox.h - 1) * tileSize);
 
         for (int y = sStartY; y <= sEndY; ++y)
         {

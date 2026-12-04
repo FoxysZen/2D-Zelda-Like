@@ -285,7 +285,7 @@ void RenderEngine::render(GameLogic *game)
     {
         // Player
         const SDL_Rect swordHitbox = player->getSwordHitbox();
-        const SDL_Rect *playerCol  = player->getColision();
+        const SDL_Rect *playerCol  = player->getCollision();
         
         SDL_Rect swordWorldHitbox = {
             rawPlayerPos->x + swordHitbox.x,
