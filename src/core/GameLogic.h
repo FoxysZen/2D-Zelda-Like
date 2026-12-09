@@ -74,6 +74,12 @@ class GameLogic
          * @return const std::vector<TriggerZone>*
          */
         const std::vector<TriggerZone> *getObjectMap() const;
+        /**
+         * @brief Get the Current Text.
+         * 
+         * @return const std::string.
+         */
+        const std::string getCurrentText() const;
 
         /**
          * @brief Checks if the main loop is currently active.
@@ -87,6 +93,12 @@ class GameLogic
          * @return True if debugMode is true.
          */
         bool isInDebugMode() const;
+        /**
+         * @brief Checks if there is text visible in the screen.
+         * 
+         * @return true if any text box should be visible.
+         */
+        bool textBoxVisible() const;
         /**
          * @brief Sets the game running status to control the main loop.
          * 
@@ -143,11 +155,17 @@ class GameLogic
                                       bool oneShot);
 
         /**
+         * @brief Action that prints a msg in the textBox.
+         * 
+         * @param msg The message that will be shown.
+         */
+        void showMessage(const std::string &msg);
+        /**
          * @brief Test action that prints a msg in the terminal.
          * 
          * @param msg The message that will be shown in the terminal.
          */
-        void showMessage(const std::string &msg);
+        void showConsoleMessage(const std::string &msg) const;
 
         bool running;
         bool debugMode = false;
@@ -170,6 +188,10 @@ class GameLogic
 
         std::vector<TriggerZone> triggers;
         std::vector<std::vector<TriggerZone*>> triggerGrid;
+
+        // UI
+        std::string currentText = "";
+        bool textBoxVisibility = false;
 
         // Trigger tiles
         const uint16_t BUSH_TILE = 10;

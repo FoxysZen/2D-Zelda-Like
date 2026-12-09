@@ -1,6 +1,7 @@
 #include "RenderEngine.h"
 #include <SDL2/SDL_rect.h>
 #include <cstdint>
+#include <string>
 
 RenderEngine::RenderEngine() {}
 RenderEngine::~RenderEngine() {}
@@ -49,6 +50,8 @@ int RenderEngine::init(const char *title, int width, int height, int _scale)
         std::cerr << "Error creating renderer: " << SDL_GetError() << std::endl;
         return 1;
     }
+
+    font.init(renderer);
 
     return 0;
 }
@@ -391,6 +394,17 @@ void RenderEngine::render(GameLogic *game)
     }
 
     // Render UI
+    if (game->textBoxVisible())
+    {
+        SDL_Rect uiBox = { 0, 0, 240 * scale, 64 * scale };
+        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+        
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 200);
+        SDL_RenderFillRect(renderer, &uiBox);
+        
+        drawText("Testeando </blue>Texto Épico</>,\nademás de las cosas guays\ncomo </yellow></chest></> y 25</red></sword></>.\nNove tu que güapo\n</grey>Susurra...</>", 32, 32);
+        //drawText(game->getCurrentText(), 32, 32);
+    }
 
     // Updates the Render
     SDL_RenderPresent(renderer);
@@ -510,5 +524,112 @@ void RenderEngine::setMapAtlas(const std::string &s)
     if (atlases.find(s) == atlases.end()) // If the texture is not loaded
     {
         loadTexture(s);
+    }
+}
+
+std::vector<std::string> RenderEngine::parseText(const std::string &s) const
+{
+    std::vector<std::string> tokens;
+
+    int len = s.length();
+    for (int i = 0; i < len; ++i)
+    {
+        if (s[i] == '<' && i + 1 < len && s[i + 1] == '/') // </...>
+        {
+            size_t end = s.find('>', i);
+            if (end != std::string::npos)
+            {
+                tokens.push_back(s.substr(i, end - i + 1));
+                i = end;
+                continue;
+            }
+        }
+        
+        unsigned char c = static_cast<unsigned char>(s[i]);
+        if ((c & 0x80) == 0)
+        {
+            tokens.push_back(s.substr(i, 1));
+        }
+        else if ((c & 0xE0) == 0xC0 && i + 1 < len)
+        {
+            tokens.push_back(s.substr(i, 2));
+            i += 1;
+        }
+        else if ((c & 0xF0) == 0xE0 && i + 2 < len)
+        {
+            tokens.push_back(s.substr(i, 3));
+            i += 2;
+        }
+        else if ((c & 0xF8) == 0xF0 && i + 3 < len)
+        {
+            tokens.push_back(s.substr(i, 4));
+            i += 3;
+        }
+    }
+
+    return tokens;
+}
+
+void RenderEngine::drawText(const std::string &text, int x, int y)
+{
+    static const std::unordered_map<std::string, SDL_Color> colorTags = {
+        {"</red>",    {239,  63,  84, 255}},
+        {"</green>",  {177, 210,  19, 255}},
+        {"</blue>",   { 32, 240, 216, 255}},
+        {"</yellow>", {232, 201,  48, 255}},
+        {"</grey>",   {148, 142, 126, 255}},
+        {"</white>",  {255, 255, 255, 255}},
+        {"</>",       {255, 255, 255, 255}} // Reset tag
+    };
+
+    std::vector<std::string> tokens = parseText(text);
+
+    SDL_Color currentColor = {255, 255, 255, 255};
+    int cursorX = x;
+    int cursorY = y;
+
+    const int glyphSize = 8 * scale;
+    const int letterSpacing = 0 * scale;
+    const int lineSpacing = 1 * scale;
+
+    for (const auto &token : tokens)
+    {
+        if (token == "\n")
+        {
+            cursorX = x;
+            cursorY += glyphSize + lineSpacing;
+            continue;
+        }
+
+        auto colorIt = colorTags.find(token);
+        if (colorIt != colorTags.end())
+        {
+            currentColor = colorIt->second;
+            continue;
+        }
+
+        if (token == " ")
+        {
+            cursorX += glyphSize + letterSpacing;
+            continue;
+        }
+
+        SDL_Texture *tex = font.getTex(token);
+        if (!tex)
+        {
+            tex = font.getTex("?");
+        }
+
+        SDL_SetTextureColorMod(
+            tex,
+            currentColor.r,
+            currentColor.g,
+            currentColor.b
+        );
+
+        SDL_Rect dstRect = { cursorX, cursorY, glyphSize, glyphSize };
+        SDL_RenderCopy(renderer, tex, nullptr, &dstRect);
+
+        cursorX += glyphSize + letterSpacing;
     }
 }

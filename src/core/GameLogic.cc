@@ -139,6 +139,11 @@ const std::vector<TriggerZone> *GameLogic::getObjectMap() const
     return &triggers;
 }
 
+const std::string GameLogic::getCurrentText() const
+{
+    return currentText;
+}
+
 bool GameLogic::isRunning() const
 {
     return running;
@@ -149,6 +154,11 @@ bool GameLogic::isInDebugMode() const
     return debugMode;
 }
 
+bool GameLogic::textBoxVisible() const
+{
+    return textBoxVisibility;
+}
+
 void GameLogic::setRunning(bool value)
 {
     running = value;
@@ -157,7 +167,8 @@ void GameLogic::setRunning(bool value)
 void GameLogic::handlePlayerMovement(float dirX, float dirY)
 {
     // No movement neither direction change while defeated
-    if (player.getState() == PlayerStateMachine::DEFEATED)
+    if (player.getState() == PlayerStateMachine::DEFEATED ||
+        player.getState() == PlayerStateMachine::READING)
     {
         return;
     }
@@ -407,13 +418,13 @@ TriggerZone GameLogic::createTriggerFromData(const ObjectData &data)
         case TriggerEvent::TAKE_DMG:
             action = [this, data](TriggerZone*) {
                 this->player.takeDamage(data.trigger.amount);
-                showMessage(data.trigger.msg);
+                showConsoleMessage(data.trigger.msg);
             };
             break;
         case TriggerEvent::HEAL:
             action = [this, data](TriggerZone*) {
                 this->player.heal(data.trigger.amount);
-                showMessage(data.trigger.msg);
+                showConsoleMessage(data.trigger.msg);
             };
             break;
         case TriggerEvent::NONE:
@@ -461,7 +472,7 @@ TriggerZone GameLogic::createBushTrigger(int i, int width, int tileSize,
     else
     {
         action = [this](TriggerZone*) {
-            showMessage("Bush particle!");
+            showConsoleMessage("Bush particle!");
         };
     }
 
@@ -489,6 +500,22 @@ TriggerZone GameLogic::createBushTrigger(int i, int width, int tileSize,
 }
 
 void GameLogic::showMessage(const std::string &msg)
+{
+    if (!textBoxVisibility)
+    {
+        player.setState(PlayerStateMachine::READING);
+        currentText = msg;
+        textBoxVisibility = true;
+    }
+    else
+    {
+        player.setState(PlayerStateMachine::IDLE);
+        currentText = "If this shows, its an error";
+        textBoxVisibility = false;
+    }
+}
+
+void GameLogic::showConsoleMessage(const std::string &msg) const
 {
     std::cout << msg << std::endl;
 }

@@ -1,8 +1,10 @@
 #pragma once
+#include <SDL2/SDL_pixels.h>
 #include <algorithm>
 #include <cstddef>
 #include "../core/GameLogic.h"
 #include <cstdint>
+#include "Font.h"
 #include <iostream>
 #include "LevelManager.h"
 #include <ostream>
@@ -58,6 +60,15 @@ class RenderEngine
          */
         void render(GameLogic *game);
 
+        /**
+         * @brief Draws a text in (x,y) coordinate with certain colours.
+         * 
+         * @param text The text to be written.
+         * @param x    X coordinate of the text.
+         * @param y    Y coordinate of the text.
+         */
+        void drawText(const std::string &text, int x, int y);
+
     private:
         /**
          * @brief Draws the hitbox of a SDL_Rect with a specific colo.
@@ -88,9 +99,17 @@ class RenderEngine
          * @param s The name of the current atlas png.
          */
         void setMapAtlas(const std::string &s);
+        /**
+         * @brief Parses the string into tokens that Font can read.
+         * 
+         * @param s Text to parse.
+         * @return Vector with each token of the text.
+         */
+        std::vector<std::string> parseText(const std::string &s) const;
         
         SDL_Window *window;
         SDL_Renderer *renderer;
+        Font font;
 
         int scale;
         int screenWidth, screenHeight;

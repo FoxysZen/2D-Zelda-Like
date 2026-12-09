@@ -122,7 +122,8 @@ const SDL_Rect Player::getSpritePos() const
         pos = PLAYER_WALK;
         frames = WALK_FRAMES;
     }
-    else if (state == PlayerStateMachine::IDLE)
+    else if (state == PlayerStateMachine::IDLE ||
+             state == PlayerStateMachine::READING)
     {
         pos = PLAYER_IDLE;
         frames = IDLE_FRAMES;
@@ -203,18 +204,6 @@ float Player::getAnimationRate() const
 
     switch (state)
     {
-        case PlayerStateMachine::IDLE:
-            rate = 0.125f;
-            break;
-        case PlayerStateMachine::WALKING:
-            rate = 0.125f;
-            break;
-        case PlayerStateMachine::DEFEATED:
-            rate = 0.125f;
-            break;
-        case PlayerStateMachine::ATTACKING:
-            rate = 0.125f;
-            break;
         default:
             rate = 0.125f;
             break;
