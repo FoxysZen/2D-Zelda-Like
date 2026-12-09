@@ -17,8 +17,8 @@ void GameLogic::init(int _scale, int _screenWidth, int _screenHeight,
     input = &_inputManager;
 
     initPlayer();
-    //loadLevel("testDungeon");
-    loadLevel("test");
+    loadLevel("testDungeon");
+    //loadLevel("test");
 
     const MapData *currentMap = tilemap.getCurrentMap();
     camera.init(

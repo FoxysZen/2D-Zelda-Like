@@ -66,7 +66,7 @@ class Item
 
         // Logic
         SDL_Rect position = { 32, 32, 16, 16 };
-        SDL_Rect colision = {  0,  0, 16, 16 };
+        SDL_Rect collision = {  0,  0, 16, 16 };
         float rawPosX = 32.0f, rawPosY = 32.0f;
         bool visible = true;
         bool pickable = true;
