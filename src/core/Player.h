@@ -26,8 +26,7 @@ enum PlayerStateMachine
     DEFEATED,
     ATTACKING,
     ITEM_HOLD,
-    SWIMMING,
-    READING
+    SWIMMING
 };
 
 /**

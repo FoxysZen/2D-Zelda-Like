@@ -172,8 +172,7 @@ void GameLogic::setRunning(bool value)
 void GameLogic::handlePlayerMovement(float dirX, float dirY)
 {
     // No movement neither direction change while defeated
-    if (player.getState() == PlayerStateMachine::DEFEATED ||
-        player.getState() == PlayerStateMachine::READING)
+    if (player.getState() == PlayerStateMachine::DEFEATED || isPlayerReading)
     {
         return;
     }
@@ -532,15 +531,15 @@ void GameLogic::showMessage(const std::string &msg)
 {
     if (!textBoxVisibility)
     {
-        player.setState(PlayerStateMachine::READING);
+        isPlayerReading = true;
         currentText = msg;
         textBoxVisibility = true;
     }
     else
     {
-        player.setState(PlayerStateMachine::IDLE);
-        currentText = "If this shows, its an error";
+        isPlayerReading = false;
         textBoxVisibility = false;
+        currentText = "If this shows, its an error.";
     }
 }
 

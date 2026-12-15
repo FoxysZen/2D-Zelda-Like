@@ -122,8 +122,7 @@ const SDL_Rect Player::getSpritePos() const
         pos = PLAYER_WALK;
         frames = WALK_FRAMES;
     }
-    else if (state == PlayerStateMachine::IDLE ||
-             state == PlayerStateMachine::READING)
+    else if (state == PlayerStateMachine::IDLE)
     {
         pos = PLAYER_IDLE;
         frames = IDLE_FRAMES;

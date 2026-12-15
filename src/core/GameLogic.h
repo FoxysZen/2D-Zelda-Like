@@ -205,6 +205,7 @@ class GameLogic
         std::string currentText = "";
         bool textBoxVisibility = false;
         std::string dialogueBox = ELEGANT_BOX;
+        bool isPlayerReading = false;
 
         // Trigger tiles
         const uint16_t BUSH_TILE = 10;
