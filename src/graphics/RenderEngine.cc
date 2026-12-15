@@ -53,6 +53,13 @@ int RenderEngine::init(const char *title, int width, int height, int _scale)
 
     font.init(renderer);
 
+    // Load textures
+    loadTexture(ELEGANT_BOX);
+    loadTexture(SIGN_BOX);
+    loadTexture(SIGN_MOSS_BOX);
+    loadTexture(SIGN_WOOD_BOX);
+    loadTexture(SIGN_WOOD_MOSS_BOX);
+
     return 0;
 }
 
@@ -396,14 +403,23 @@ void RenderEngine::render(GameLogic *game)
     // Render UI
     if (game->textBoxVisible())
     {
-        SDL_Rect uiBox = { 0, 0, 240 * scale, 64 * scale };
-        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+        //SDL_Rect uiBox = { 0, 0, 240 * scale, 64 * scale };
+        //SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+        //
+        //SDL_SetRenderDrawColor(renderer, 0, 0, 0, 200);
+        //SDL_RenderFillRect(renderer, &uiBox);
+
+        SDL_Rect tileTexture = { 0, 0, 240, 80 };
+        SDL_Rect tilePos = { 0, 80 * scale, 240 * scale, 80 * scale };
+        SDL_RenderCopy(
+            renderer,
+            atlases[game->getDialogueBoxName()],
+            &tileTexture,
+            &tilePos
+        );
         
-        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 200);
-        SDL_RenderFillRect(renderer, &uiBox);
-        
-        drawText("Testeando </blue>Texto Épico</>,\nademás de las cosas guays\ncomo </yellow></chest></> y 25</red></sword></>.\nNove tu que güapo\n</grey>Susurra...</>", 32, 32);
-        //drawText(game->getCurrentText(), 32, 32);
+        //drawText("Testeando </blue>Texto Épico</>,\nademás de las cosas\nguays como </yellow></chest></> y 25</red></sword></>.", 28 * scale, 109 * scale);
+        drawText(game->getCurrentText(), 28 * scale, 109 * scale);
     }
 
     // Updates the Render
@@ -590,7 +606,7 @@ void RenderEngine::drawText(const std::string &text, int x, int y)
 
     const int glyphSize = 8 * scale;
     const int letterSpacing = 0 * scale;
-    const int lineSpacing = 1 * scale;
+    const int lineSpacing = 2 * scale;
 
     for (const auto &token : tokens)
     {

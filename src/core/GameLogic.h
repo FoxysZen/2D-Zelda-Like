@@ -15,6 +15,12 @@
 #include <unordered_set>
 #include <vector>
 
+#define ELEGANT_BOX "assets/dialogue_box_elegant.png"
+#define SIGN_BOX "assets/dialogue_box_sign.png"
+#define SIGN_MOSS_BOX "assets/dialogue_box_sign_moss.png"
+#define SIGN_WOOD_BOX "assets/dialogue_box_sign_wood.png"
+#define SIGN_WOOD_MOSS_BOX "assets/dialogue_box_sign_wood_moss.png"
+
 /**
  * @brief Handles all core game logic, state updates, and main loop flags.
  */
@@ -80,6 +86,12 @@ class GameLogic
          * @return const std::string.
          */
         const std::string getCurrentText() const;
+        /**
+         * @brief Gets the current Dialogue Box Name.
+         * 
+         * @return const std::string.
+         */
+        const std::string getDialogueBoxName() const;
 
         /**
          * @brief Checks if the main loop is currently active.
@@ -192,6 +204,7 @@ class GameLogic
         // UI
         std::string currentText = "";
         bool textBoxVisibility = false;
+        std::string dialogueBox = ELEGANT_BOX;
 
         // Trigger tiles
         const uint16_t BUSH_TILE = 10;

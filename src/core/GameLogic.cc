@@ -144,6 +144,11 @@ const std::string GameLogic::getCurrentText() const
     return currentText;
 }
 
+const std::string GameLogic::getDialogueBoxName() const
+{
+    return dialogueBox;
+}
+
 bool GameLogic::isRunning() const
 {
     return running;
@@ -409,8 +414,32 @@ TriggerZone GameLogic::createTriggerFromData(const ObjectData &data)
                 camera.setMapBounds(map->mapWidth * tileSize, map->mapHeight * tileSize);
             };
             break;
-        //case TriggerEvent::MSG_SIGN:
+        case TriggerEvent::MSG_SIGN:
+            dialogueBox = SIGN_BOX;
+            action = [this, data](TriggerZone*) {
+                showMessage(data.trigger.msg);
+            };
+            break;
+        case TriggerEvent::MSG_SIGN_MOSS:
+            dialogueBox = SIGN_MOSS_BOX;
+            action = [this, data](TriggerZone*) {
+                showMessage(data.trigger.msg);
+            };
+            break;
+        case TriggerEvent::MSG_SIGN_WOOD:
+            dialogueBox = SIGN_WOOD_BOX;
+            action = [this, data](TriggerZone*) {
+                showMessage(data.trigger.msg);
+            };
+            break;
+        case TriggerEvent::MSG_SIGN_WOOD_MOSS:
+            dialogueBox = SIGN_WOOD_MOSS_BOX;
+            action = [this, data](TriggerZone*) {
+                showMessage(data.trigger.msg);
+            };
+            break;
         case TriggerEvent::MSG_NPC:
+            dialogueBox = ELEGANT_BOX;
             action = [this, data](TriggerZone*) {
                 showMessage(data.trigger.msg);
             };
