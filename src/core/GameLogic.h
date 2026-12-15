@@ -4,6 +4,7 @@
 #include <functional>
 #include "../input/InputManager.h"
 #include <iostream>
+#include "Item.h"
 #include "PhysicsSystem.h"
 #include "Player.h"
 #include <SDL2/SDL_rect.h>
@@ -12,6 +13,7 @@
 #include <string>
 #include "Tilemap.h"
 #include "Trigger.h"
+#include <sys/types.h>
 #include <unordered_set>
 #include <vector>
 
@@ -92,6 +94,12 @@ class GameLogic
          * @return const std::string.
          */
         const std::string getDialogueBoxName() const;
+        /**
+         * @brief Gets the temporal Item Pool.
+         * 
+         * @return constant pointer to std::array<Item, 256>.
+         */
+        const std::array<Item, 256> *getItemPool() const;
 
         /**
          * @brief Checks if the main loop is currently active.
@@ -165,6 +173,12 @@ class GameLogic
          */
         TriggerZone createBushTrigger(int i, int width, int tileSize,
                                       bool oneShot);
+        /**
+         * @brief Updates the stats of the game accordingly to the item obtained.
+         * 
+         * @param type The type of the item.
+         */
+        void updateStats(ItemType type);
 
         /**
          * @brief Action that prints a msg in the textBox.
@@ -204,8 +218,12 @@ class GameLogic
         // UI
         std::string currentText = "";
         bool textBoxVisibility = false;
-        std::string dialogueBox = ELEGANT_BOX;
         bool isPlayerReading = false;
+        std::string dialogueBox = ELEGANT_BOX;
+
+        // Items
+        std::array<Item, 16> permanentItemPool;
+        std::array<Item, 256> itemPool;
 
         // Trigger tiles
         const uint16_t BUSH_TILE = 10;

@@ -128,6 +128,12 @@ class Player
          * @return PlayerStateMachine The state.
          */
         PlayerStateMachine getState() const;
+        /**
+         * @brief Gets the current Health of the player
+         * 
+         * @return int.
+         */
+        int getHealth() const;
 
         /**
          * @brief Sets the new world position of the player.
@@ -172,6 +178,10 @@ class Player
          * @param amount The amount of health recovered.
          */
         void heal(int amount);
+        /**
+         * @brief Adds 4 health points (one heart) to the player max health.
+         */
+        void addHeart();
 
     private:
         const uint8_t SPRITE_SIZE = 16;

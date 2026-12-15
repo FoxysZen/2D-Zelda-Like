@@ -122,7 +122,7 @@ class LevelManager
             // NPC, signs, locked doors...
             level.objectMap = {
                 { SIGN_MOSSED, { 336, 128, 16, 16 }, true, { ITEM_HITBOX, TriggerEvent::MSG_SIGN_MOSS, TriggerType::INTERACTIVE, "", {}, "Cueva loka </up>\nNada más y nada menos.\nEres un </red>POBRE</>." } },
-                { TRAP, { 240, 160, 16, 16 }, true, { DAMAGE_HITBOX, TriggerEvent::TAKE_DMG, TriggerType::ON_ENTER, "", {}, "Damaged 10!", 10 } },
+                { TRAP, { 240, 160, 16, 16 }, true, { DAMAGE_HITBOX, TriggerEvent::TAKE_DMG, TriggerType::ON_ENTER, "", {}, "Damaged 4!", 4 } },
                 { WARP_OPEN_CAVE_GND, { 320, 112, 16, 16 }, true, { WARP_HITBOX, TriggerEvent::CHANGE_MAP, TriggerType::ON_ENTER, "testSecret", { 144 - 8, 48, PLAYER_SIZE, PLAYER_SIZE }, "" } } // Warp
             };
 

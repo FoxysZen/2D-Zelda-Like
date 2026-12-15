@@ -250,6 +250,11 @@ PlayerStateMachine Player::getState() const
     return state;
 }
 
+int Player::getHealth() const
+{
+    return health;
+}
+
 void Player::setPosition(const SDL_Rect &newPos)
 {
     position = newPos;
@@ -320,4 +325,10 @@ void Player::heal(int amount)
     {
         health = maxHealth;
     }
+}
+
+void Player::addHeart()
+{
+    if (maxHealth + 4 <= maxGameHealth) maxHealth += 4;
+    health = maxHealth;
 }

@@ -2,13 +2,16 @@
 #include <SDL2/SDL_rect.h>
 #include <string>
 
+#define ITEM_ATLAS "assets/itemAtlas.png"
+
 /**
  * @brief Identifies the type of item.
  */
 enum ItemType
 {
+    HEART_CONTAINER,
     HEART,
-    RUPI,
+    RUPEE,
     SWORD,
     JAM
 };
@@ -16,8 +19,8 @@ enum ItemType
 class Item
 {
     public:
-        Item(SDL_Rect &_spritePos, SDL_Rect &_position, bool _visible, 
-             bool _pickable);
+        Item() = default;
+        Item(SDL_Rect &_spritePos, SDL_Rect &_position, bool _pickable);
         ~Item();
         
         /**
@@ -27,11 +30,14 @@ class Item
          */
         void updateItem(float deltaTime);
         /**
-         * @brief Spawns the item on a position and launches the item up making a parabolic effect.
+         * @brief Selects a free item or changes the oldest to match the new.
          * 
-         * @param spawn_pos The starting position of the parabola.
+         * @param _type      The type of item to spawn.
+         * @param _spritePos The position of the sprite of the new item.
+         * @param _position  The in world position of the item.
          */
-        void startParabolicSpawn(const SDL_Rect &spawn_pos);
+        void spawn(ItemType _type, const SDL_Rect &_spritePos, 
+                   const SDL_Rect &_position);
 
         /**
          * @brief Gets the current sprite position.
@@ -39,6 +45,30 @@ class Item
          * @return const SDL_Rect with the current position of the sprite in the atlas.
          */
         const SDL_Rect getSpritePos() const;
+        /**
+         * @brief Gets the position.
+         * 
+         * @return constant pointer to SDL_Rect.
+         */
+        const SDL_Rect *getPosition() const;
+        /**
+         * @brief Gets the Collider.
+         * 
+         * @return constant pointer to SDL_Rect.
+         */
+        const SDL_Rect *getCollider() const;
+        /**
+         * @brief Gets the Y offset position.
+         * 
+         * @return int.
+         */
+        int getOffset() const;
+        /**
+         * @brief Gets the Type of the item.
+         * 
+         * @return ItemType.
+         */
+        ItemType getType() const;
         
         /**
          * @brief Sets the visibility of the item.
@@ -53,6 +83,13 @@ class Item
          */
         void setPickable(bool _pickable);
 
+        /**
+         * @brief Check if the item is pickable.
+         * 
+         * @return true if pickable, otherwise false.
+         */
+        bool isPickable() const;
+
     private:
         
         /**
@@ -61,24 +98,23 @@ class Item
         void updateAnimation();
 
         // Graphics
-        const std::string currentAtlas = "assets/itemAtlas.png";
+        std::string currentAtlas = "assets/itemAtlas.png";
         SDL_Rect spritePos = { 0, 0, 16, 16 };
 
         // Logic
         SDL_Rect position = { 32, 32, 16, 16 };
-        SDL_Rect collision = {  0,  0, 16, 16 };
+        SDL_Rect collision = { 0, 0, 16, 16 };
         float rawPosX = 32.0f, rawPosY = 32.0f;
-        bool visible = true;
-        bool pickable = true;
+        bool pickable = false;
 
-        bool inParabola = false;
-        float timeInParabola = 0.0f;
-        float parabolaTargetHeight;
-
-        ItemType type;
+        ItemType type = ItemType::HEART;
 
         // Animation
         int animationFrame = 0;
-        const uint8_t SPRITE_SIZE = 16;
+        int offsetPosY = 0;
+        bool floatUp = false;
+        static constexpr uint8_t SPRITE_SIZE = 16;
         uint8_t IDLE_FRAMES = 4;
+        float floatTimer = 0.0f;
+        static constexpr float FLOAT_INTERVAL = 0.125f;
 };

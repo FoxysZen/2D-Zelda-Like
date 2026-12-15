@@ -1,11 +1,9 @@
 #include "Item.h"
 
-Item::Item(SDL_Rect &_spritePos, SDL_Rect &_position, bool _visible, 
-     bool _pickable)
+Item::Item(SDL_Rect &_spritePos, SDL_Rect &_position, bool _pickable)
 {
     spritePos = _spritePos;
     position = _position;
-    visible = _visible;
     pickable = _pickable;
 }
 
@@ -13,32 +11,32 @@ Item::~Item() {}
 
 void Item::updateItem(float deltaTime)
 {
-    if (inParabola)
-    {
-        // Update position
+    floatTimer += deltaTime;
 
-        timeInParabola += deltaTime;
-        if (position.y >= parabolaTargetHeight)
-        {
-            timeInParabola = 0.0f;
-            inParabola = false;
-            pickable = true;
-        }
-    }
-    else
+    if (floatTimer >= FLOAT_INTERVAL)
     {
-        // Make the item floating up and down some pixels
+        floatTimer -= FLOAT_INTERVAL;
+
+        if (offsetPosY >= 5) floatUp = false;
+        else if (offsetPosY <= 0) floatUp = true;
+
+        if (floatUp) ++offsetPosY;
+        else --offsetPosY;
     }
 }
 
-void Item::startParabolicSpawn(const SDL_Rect &spawn_pos)
+void Item::spawn(ItemType _type, const SDL_Rect &_spritePos, 
+                 const SDL_Rect &_position)
 {
-    parabolaTargetHeight = spawn_pos.y;
-    position = spawn_pos;
-    visible = true;
-    pickable = false;
-    inParabola = true;
-    timeInParabola = 0.0f;
+    type = _type;
+    spritePos = _spritePos;
+    position = _position;
+    pickable = true;
+
+    floatTimer = 0.0f;
+    offsetPosY = 0;
+    floatUp = true;
+    animationFrame = 0;
 }
 
 const SDL_Rect Item::getSpritePos() const
@@ -49,14 +47,34 @@ const SDL_Rect Item::getSpritePos() const
     return pos;
 }
 
-void Item::setVisibility(bool _visible)
+const SDL_Rect *Item::getPosition() const
 {
-    visible = _visible;
+    return &position;
+}
+
+const SDL_Rect *Item::getCollider() const
+{
+    return &collision;
+}
+
+int Item::getOffset() const
+{
+    return offsetPosY;
+}
+
+ItemType Item::getType() const
+{
+    return type;
 }
 
 void Item::setPickable(bool _pickable)
 {
     pickable = _pickable;
+}
+
+bool Item::isPickable() const
+{
+    return pickable;
 }
 
 void Item::updateAnimation()

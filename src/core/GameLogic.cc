@@ -1,5 +1,7 @@
 #include "GameLogic.h"
+#include "Item.h"
 #include "Player.h"
+#include <SDL2/SDL_rect.h>
 
 GameLogic::GameLogic()
 {
@@ -27,6 +29,13 @@ void GameLogic::init(int _scale, int _screenWidth, int _screenHeight,
         currentMap->mapWidth * currentMap->tileSize,
         currentMap->mapHeight * currentMap->tileSize
     );
+
+    // Test item
+    itemPool[0].spawn(
+        ItemType::HEART_CONTAINER,
+        { 0, 16, 16, 16 },
+        { 128, 128, 16, 16 }
+    );
 }
 
 void GameLogic::update(const float &_deltaTime)
@@ -44,7 +53,7 @@ void GameLogic::update(const float &_deltaTime)
         debugMode = !debugMode;
         const SDL_Rect *pos = player.getPosition();
         std::cout << "[GameLogic] Player pos x: " << pos->x << " | y: " 
-            << pos->y << std::endl;
+            << pos->y << " | Health: " << player.getHealth() << std::endl;
     }
 
     if (checkKeyPressed("revive"))
@@ -71,6 +80,12 @@ void GameLogic::updateAnimations()
     {
         playerTimer = 0.0f;
         player.updateSprite();
+    }
+
+    for (Item &item : itemPool)
+    {
+        if(!item.isPickable()) continue;
+        item.updateItem(deltaTime);
     }
 }
 
@@ -147,6 +162,11 @@ const std::string GameLogic::getCurrentText() const
 const std::string GameLogic::getDialogueBoxName() const
 {
     return dialogueBox;
+}
+
+const std::array<Item, 256> *GameLogic::getItemPool() const
+{
+    return &itemPool;
 }
 
 bool GameLogic::isRunning() const
@@ -322,6 +342,27 @@ void GameLogic::checkTriggerCollisions()
                                             false);
                 }
             }
+        }
+    }
+
+    // Check temporal items
+    for (Item &item : itemPool)
+    {
+        if (!item.isPickable()) continue;
+
+        const SDL_Rect *itemPos = item.getPosition();
+        const SDL_Rect *itemCol = item.getCollider();
+        SDL_Rect itemWorldCol = {
+            itemCol->x + itemPos->x,
+            itemCol->y + itemPos->y,
+            itemCol->w,
+            itemCol->h
+        };
+
+        if (SDL_HasIntersection(&playerWorldHitbox, &itemWorldCol))
+        {
+            updateStats(item.getType());
+            item.setPickable(false);
         }
     }
 
@@ -546,4 +587,23 @@ void GameLogic::showMessage(const std::string &msg)
 void GameLogic::showConsoleMessage(const std::string &msg) const
 {
     std::cout << msg << std::endl;
+}
+
+void GameLogic::updateStats(ItemType type)
+{
+    switch (type)
+    {
+        case HEART:
+            player.heal(4);
+            break;
+        case HEART_CONTAINER:
+            player.addHeart();
+            break;
+        case RUPEE:
+            break;
+        case SWORD:
+            break;
+        case JAM:
+            break;
+    }
 }

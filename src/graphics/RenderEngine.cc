@@ -59,6 +59,7 @@ int RenderEngine::init(const char *title, int width, int height, int _scale)
     loadTexture(SIGN_MOSS_BOX);
     loadTexture(SIGN_WOOD_BOX);
     loadTexture(SIGN_WOOD_MOSS_BOX);
+    loadTexture(ITEM_ATLAS);
 
     return 0;
 }
@@ -204,6 +205,26 @@ void RenderEngine::render(GameLogic *game)
         SDL_RenderCopy(renderer, atlases[mapAtlas], &tileTexture, &tilePos);
     }
 
+    // Temporal Items
+    const std::array<Item, 256> *itemPool = game->getItemPool();
+    for (const Item &item : *itemPool)
+    {
+        if (!item.isPickable()) continue;
+
+        SDL_Rect tileTexture = item.getSpritePos();
+
+        const SDL_Rect *position = item.getPosition();
+        int offset = item.getOffset();
+        SDL_Rect tilePos = {
+            (position->x - viewPort.x) * scale,
+            (position->y + offset - viewPort.y) * scale,
+            position->w * scale,
+            position->h * scale
+        };
+
+        SDL_RenderCopy(renderer, atlases[ITEM_ATLAS], &tileTexture, &tilePos);
+    }
+
     // Render Enemies
 
     // Renders the player
@@ -320,44 +341,6 @@ void RenderEngine::render(GameLogic *game)
         }
         drawHitbox(playerWorldHitbox, *game->getCamera(), green);
 
-        // Objects
-        //const MapData *mapData = game->getTileMap()->getCurrentMap();
-        //int size = mapData->objectMap.size();
-        //for (int i = 0; i < size; ++i)
-        //{
-        //    const SDL_Rect *trigger = &mapData->objectMap[i].trigger.area;
-        //    const SDL_Rect *position = &mapData->objectMap[i].position;
-        //    SDL_Rect objectHitbox = {
-        //        position->x + trigger->x,
-        //        position->y + trigger->y,
-        //        trigger->w,
-        //        trigger->h
-        //    };
-        //    SDL_Color color = { 255, 255, 255, 255 };
-//
-        //    switch (mapData->objectMap[i].tileId)
-        //    {
-        //        case TRAP:
-        //            color = { 255, 0, 0, 255 };
-        //            break;
-        //        case CHEST:
-        //        case SIGN_NORMAL:
-        //        case SIGN_MOSSED:
-        //            color = { 0, 255, 255, 255 };
-        //            break;
-        //        case WARP_OPEN_CAVE_GND:
-        //        case WARP_OPEN_CAVE_WTR:
-        //        case WARP_OPEN_CAVE_MFT:
-        //            color = { 255, 0, 255, 255 };
-        //            break;
-        //        case bush:
-        //            color = { 0, 0, 255, 255 };
-        //            break;
-        //    }
-//
-        //    drawHitbox(objectHitbox, *game->getCamera(), color);
-        //}
-
         // Triggers
         const std::vector<TriggerZone> *objMap = game->getObjectMap();
         int size = objMap->size();
@@ -397,6 +380,25 @@ void RenderEngine::render(GameLogic *game)
             };
 
             drawHitbox(triggerHitbox, *game->getCamera(), color);
+        }
+
+        // Temporal Items
+        const std::array<Item, 256> *itemPool = game->getItemPool();
+        for (const Item &item : *itemPool)
+        {
+            if (!item.isPickable()) continue;
+
+            const SDL_Rect *itemPos = item.getPosition();
+            const SDL_Rect *itemCol = item.getCollider();
+            SDL_Rect itemWorldPos = {
+                itemPos->x + itemCol->x,
+                itemPos->y + itemCol->y,
+                itemCol->w,
+                itemCol->h
+            };
+
+            SDL_Color color = { 255, 255, 0, 255 };
+            drawHitbox(itemWorldPos, *game->getCamera(), color);
         }
     }
 
