@@ -91,7 +91,7 @@ class LevelManager
     public:
         static void getTestMap(MapData &level)
         {
-            level.atlas = "assets/worldAtlas_1.png";
+            level.atlas = "assets/worldAtlas/worldAtlas_1.png";
 
             level.mapWidth = 30;
             level.mapHeight = 20;
@@ -198,7 +198,7 @@ class LevelManager
 
         static void getTestSecretMap(MapData &level)
         {
-            level.atlas = "assets/worldAtlas_1.png";
+            level.atlas = "assets/worldAtlas/worldAtlas_1.png";
 
             level.mapWidth = 20;
             level.mapHeight = 20;
@@ -306,7 +306,7 @@ class LevelManager
 
         static void getTestDungeonMap(MapData &level)
         {
-            level.atlas = "assets/dungeonAtlas_1.png";
+            level.atlas = "assets/worldAtlas/dungeonAtlas_1.png";
 
             level.mapWidth = 40;
             level.mapHeight = 20;

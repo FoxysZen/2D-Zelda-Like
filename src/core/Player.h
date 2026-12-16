@@ -232,7 +232,7 @@ class Player
         int animationFrame = 0;
 
         // Not const so so that the appearance can be changed in-game.
-        std::string currentAtlas = "assets/playerAtlas.png";
+        std::string currentAtlas = "assets/characters/playerAtlas.png";
 
         PlayerStateMachine state = IDLE;
         Direction direction = FRONT;

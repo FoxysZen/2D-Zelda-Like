@@ -535,8 +535,10 @@ int RenderEngine::hasAnimation(uint16_t tileId) const
 
 void RenderEngine::setMapAtlas(const std::string &s)
 {
-    if (s == "assets/worldAtlas_1.png") currentMapAtlas = OVER_WORLD_01;
-    else if (s == "assets/dungeonAtlas_1.png") currentMapAtlas = DUNGEON_01;
+    if (s == "assets/worldAtlas/worldAtlas_1.png")
+        currentMapAtlas = OVER_WORLD_01;
+    else if (s == "assets/worldAtlas/dungeonAtlas_1.png")
+        currentMapAtlas = DUNGEON_01;
     else currentMapAtlas = OVER_WORLD_01;
 
     if (atlases.find(s) == atlases.end()) // If the texture is not loaded
