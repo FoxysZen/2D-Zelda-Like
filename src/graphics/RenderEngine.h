@@ -13,6 +13,7 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <string>
+#include "UiManager.h"
 #include <unordered_map>
 
 constexpr SDL_Rect SMALL_SHADOW { 16, 32, 16, 16 };
@@ -113,6 +114,7 @@ class RenderEngine
         SDL_Window *window;
         SDL_Renderer *renderer;
         Font font;
+        UiManager ui;
 
         int scale;
         int screenWidth, screenHeight;

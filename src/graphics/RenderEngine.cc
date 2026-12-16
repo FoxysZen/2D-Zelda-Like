@@ -61,6 +61,7 @@ int RenderEngine::init(const char *title, int width, int height, int _scale)
     loadTexture(SIGN_WOOD_BOX);
     loadTexture(SIGN_WOOD_MOSS_BOX);
     loadTexture(ITEM_ATLAS);
+    loadTexture(UI_ATLAS);
 
     return 0;
 }
@@ -431,7 +432,7 @@ void RenderEngine::render(GameLogic *game)
         drawText(game->getCurrentText(), 28 * scale, 109 * scale);
     }
 
-    if (game->getPlayer()->getState() == PlayerStateMachine::ITEM_HOLD)
+    if (player->getState() == PlayerStateMachine::ITEM_HOLD)
     {
         SDL_Rect tilePos = { 80 * scale, 80 * scale, 16 * scale, 16 * scale };
         SDL_RenderCopy(
@@ -440,6 +441,51 @@ void RenderEngine::render(GameLogic *game)
             game->getKeySpritePos(),
             &tilePos
         );
+    }
+
+    // if (game->getState() == GameState::PLAYING)
+    const SDL_Rect *healthSprite = ui.getHealthSpritePos();
+    const SDL_Rect *healthPos = ui.getHealthPos();
+    SDL_Rect healthScreenPos = {
+        healthPos->x * scale,
+        healthPos->y * scale,
+        healthPos->w * scale,
+        healthPos->h * scale
+    };
+
+    int maxHealth = player->getMaxHealth();
+    int currentHealth = player->getHealth();
+    for (int i = 0; i < maxHealth; i += 4)
+    {
+        if (i == 40)
+        {
+            healthScreenPos.x = healthPos->x * scale;
+            healthScreenPos.y += (ui.TILE_SIZE + 1) * scale;
+        }
+        SDL_Rect finalSprite = *healthSprite;
+        if (currentHealth >= i + 4)
+        {
+            
+        }
+        else if (currentHealth > i)
+        {
+            int remaining = currentHealth - i;
+            int step = 4 - remaining;
+            finalSprite.x += step * ui.TILE_SIZE;
+        }
+        else
+        {
+            finalSprite.x += 4 * ui.TILE_SIZE;
+        }
+
+        SDL_RenderCopy(
+            renderer,
+            atlases[UI_ATLAS],
+            &finalSprite,
+            &healthScreenPos
+        );
+
+        healthScreenPos.x += ui.TILE_SIZE * scale;
     }
 
     // Updates the Render
