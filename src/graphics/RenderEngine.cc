@@ -1,4 +1,5 @@
 #include "RenderEngine.h"
+#include "LevelManager.h"
 #include <SDL2/SDL_rect.h>
 #include <cstdint>
 #include <string>
@@ -177,7 +178,7 @@ void RenderEngine::render(GameLogic *game)
         if (!data.isEnabled()) continue;
         
         uint16_t tileId = data.getTileId();
-        if (tileId == bush || tileId == cutBush) continue;
+        if (tileId == bush_TILE || tileId == cutBush_TILE) continue;
         
         int animate = hasAnimation(tileId);
 
@@ -357,23 +358,25 @@ void RenderEngine::render(GameLogic *game)
         for (int i = 0; i < size; ++i)
         {
             uint16_t tileId = (*objMap)[i].getTileId();
-            SDL_Color color = { 255, 255, 255, 255 };
+            SDL_Color color = { 255, 255, 255, 0 };
             switch (tileId)
             {
-                case TRAP:
+                case TRAP_TILE:
                     color = { 255, 0, 0, 255 };
                     break;
-                case CHEST:
-                case SIGN_NORMAL:
-                case SIGN_MOSSED:
+                case WORLD_CHEST_TILE:
+                case D01_CHEST_TILE:
+                case SIGN_NORMAL_TILE:
+                case SIGN_MOSSED_TILE:
                     color = { 0, 255, 255, 255 };
                     break;
-                case WARP_OPEN_CAVE_GND:
-                case WARP_OPEN_CAVE_WTR:
-                case WARP_OPEN_CAVE_MFT:
-                    color = { 255, 0, 255, 255 };
+                case WARP_OPEN_CAVE_GND_TILE:
+                case WARP_OPEN_CAVE_WTR_TILE:
+                case WARP_OPEN_CAVE_MFT_TILE:
+                case WARP_OPEN_D01:
+                    color = { 255, 255, 255, 255 };
                     break;
-                case bush:
+                case bush_TILE:
                     color = { 0, 0, 255, 255 };
                     break;
             }
@@ -415,12 +418,6 @@ void RenderEngine::render(GameLogic *game)
     // Render UI
     if (game->textBoxVisible())
     {
-        //SDL_Rect uiBox = { 0, 0, 240 * scale, 64 * scale };
-        //SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-        //
-        //SDL_SetRenderDrawColor(renderer, 0, 0, 0, 200);
-        //SDL_RenderFillRect(renderer, &uiBox);
-
         SDL_Rect tileTexture = { 0, 0, 240, 80 };
         SDL_Rect tilePos = { 0, 80 * scale, 240 * scale, 80 * scale };
         SDL_RenderCopy(
@@ -432,6 +429,17 @@ void RenderEngine::render(GameLogic *game)
         
         //drawText("Testeando </blue>Texto Épico</>,\nademás de las cosas\nguays como </yellow></chest></> y 25</red></sword></>.", 28 * scale, 109 * scale);
         drawText(game->getCurrentText(), 28 * scale, 109 * scale);
+    }
+
+    if (game->getPlayer()->getState() == PlayerStateMachine::ITEM_HOLD)
+    {
+        SDL_Rect tilePos = { 80 * scale, 80 * scale, 16 * scale, 16 * scale };
+        SDL_RenderCopy(
+            renderer,
+            atlases[ITEM_ATLAS],
+            game->getKeySpritePos(),
+            &tilePos
+        );
     }
 
     // Updates the Render
@@ -465,18 +473,18 @@ bool RenderEngine::is2FrameAnimation(uint16_t tileId) const
 
     switch (tileId)
     {
-        case blueFlower:
-        case whiteFlower:
-        case redMushroom:
+        case blueFlower_TILE:
+        case whiteFlower_TILE:
+        case redMushroom_TILE:
 
-        case waterFull:
+        case waterFull_TILE:
 
-        case groundLitTorch:
-        case groundFlameTorch:
-        case alchemicCircleUL:
-        case alchemicCircleUR:
-        case alchemicCircleDL:
-        case alchemicCircleDR:
+        case groundLitTorch_TILE:
+        case groundFlameTorch_TILE:
+        case alchemicCircleUL_TILE:
+        case alchemicCircleUR_TILE:
+        case alchemicCircleDL_TILE:
+        case alchemicCircleDR_TILE:
             single = false;
             break;
         default:
@@ -495,26 +503,26 @@ int RenderEngine::hasAnimation(uint16_t tileId) const
     {
         switch (tileId)
         {
-            case waterFull:
+            case waterFull_TILE:
             
-            case waterInsideCornerUL:
-            case waterInsideCornerDL:
-            case waterInsideCornerUR:
-            case waterInsideCornerDR:
+            case waterInsideCornerUL_TILE:
+            case waterInsideCornerDL_TILE:
+            case waterInsideCornerUR_TILE:
+            case waterInsideCornerDR_TILE:
             
-            case waterOutsideCornerUL:
-            case waterOutsideCornerDL:
-            case waterOutsideCornerUR:
-            case waterOutsideCornerDR:
+            case waterOutsideCornerUL_TILE:
+            case waterOutsideCornerDL_TILE:
+            case waterOutsideCornerUR_TILE:
+            case waterOutsideCornerDR_TILE:
             
-            case waterSideU:
-            case waterSideL:
-            case waterSideR:
-            case waterSideD:
+            case waterSideU_TILE:
+            case waterSideL_TILE:
+            case waterSideR_TILE:
+            case waterSideD_TILE:
             
-            case blueFlower:
-            case whiteFlower:
-            case redMushroom:
+            case blueFlower_TILE:
+            case whiteFlower_TILE:
+            case redMushroom_TILE:
                 animated = true;
                 break;
             default:
@@ -526,12 +534,12 @@ int RenderEngine::hasAnimation(uint16_t tileId) const
     {
         switch (tileId)
         {
-            case groundLitTorch:
-            case groundFlameTorch:
-            case alchemicCircleUL:
-            case alchemicCircleUR:
-            case alchemicCircleDL:
-            case alchemicCircleDR:
+            case groundLitTorch_TILE:
+            case groundFlameTorch_TILE:
+            case alchemicCircleUL_TILE:
+            case alchemicCircleUR_TILE:
+            case alchemicCircleDL_TILE:
+            case alchemicCircleDR_TILE:
                 animated = true;
                 break;
             default:

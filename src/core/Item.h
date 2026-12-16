@@ -13,7 +13,17 @@ enum ItemType
     HEART,
     RUPEE,
     SWORD,
-    JAM
+    JAM,
+    DROP // Selects between Heart and Rupee
+};
+
+/**
+ * @brief Identifies the source of the item.
+ */
+enum SourceItem
+{
+    CHEST_ITEM,
+    GROUND_ITEM
 };
 
 class Item
@@ -34,8 +44,9 @@ class Item
          * 
          * @param _type         The type of item to spawn.
          * @param _position     The in world position of the item.
+         * @param _src          The source of the item.
          */
-        void spawn(ItemType _type, const SDL_Rect &_position);
+        void spawn(ItemType _type, const SDL_Rect &_position, SourceItem _src);
 
         /**
          * @brief Gets the current sprite position.
@@ -80,6 +91,12 @@ class Item
          * @param _pickable The state of the new pickability.
          */
         void setPickable(bool _pickable);
+        /**
+         * @brief Sets the Collision of the item.
+         * 
+         * @param collider The new collision.
+         */
+        void setCollision(const SDL_Rect *collider);
 
         /**
          * @brief Check if the item is pickable.
@@ -100,6 +117,12 @@ class Item
          * @return true if it is big, otherwise false.
          */
         bool isBigShadow() const;
+        /**
+         * @brief Checks if the item is Key item to make player animation.
+         * 
+         * @return true if it is, otherwise false.
+         */
+        bool isKeyItem() const;
 
     private:
         
@@ -121,6 +144,7 @@ class Item
         SDL_Rect collision = { 0, 0, 16, 16 };
         float rawPosX = 32.0f, rawPosY = 32.0f;
         bool pickable = false;
+        SourceItem source = SourceItem::GROUND_ITEM;
 
         ItemType type = ItemType::HEART;
 

@@ -134,6 +134,12 @@ class Player
          * @return int.
          */
         int getHealth() const;
+        /**
+         * @brief Gets the current max Health of the player
+         * 
+         * @return int.
+         */
+        int getMaxHealth() const;
 
         /**
          * @brief Sets the new world position of the player.
@@ -241,11 +247,11 @@ class Player
         const SDL_Rect PLAYER_WALK = { 0, 32, SPRITE_SIZE, SPRITE_SIZE };
         const SDL_Rect PLAYER_DEFEAT = { 0, 48, SPRITE_SIZE, SPRITE_SIZE };
         const SDL_Rect PLAYER_ATTACK = { 0, 64, SPRITE_SIZE, SPRITE_SIZE };
-        const SDL_Rect PLAYER_ITEM_HOLD = { 64, 0, SPRITE_SIZE, SPRITE_SIZE };
+        const SDL_Rect PLAYER_ITEM_HOLD = { 0, 0, SPRITE_SIZE, SPRITE_SIZE };
 
         const uint8_t IDLE_FRAMES = 4;
         const uint8_t WALK_FRAMES = 4;
         const uint8_t DEFEAT_FRAMES = 6;
         const uint8_t ATTACK_FRAMES = 4;
-        const uint8_t ITEM_HOLD_FRAMES = 2;
+        const uint8_t ITEM_HOLD_FRAMES = 4;
 };

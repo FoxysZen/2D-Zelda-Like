@@ -1,9 +1,13 @@
 #pragma once
 #include <cstdint>
+#include "../core/Item.h"
 #include <SDL2/SDL_rect.h>
 #include <string>
 #include "../core/Trigger.h"
 #include <vector>
+
+#define WORLD_ATLAS_1 "assets/worldAtlas/worldAtlas_1.png"
+#define DUNGEON_ATLAS_1 "assets/worldAtlas/dungeonAtlas_1.png"
 
 const SDL_Rect WARP_HITBOX = { 0, 0, 16, 8 };
 const SDL_Rect ITEM_HITBOX = { -8, -8, 32, 32 };
@@ -12,10 +16,12 @@ const uint16_t PLAYER_SIZE = 16;
 
 const uint16_t SIGN_NORMAL = 242;
 const uint16_t SIGN_MOSSED = 243;
-const uint16_t CHEST = 26;
+const uint16_t WORLD_CHEST = 26;
+const uint16_t D01_CHEST = 16;
 const uint16_t WARP_OPEN_CAVE_GND =  52; // Ground
 const uint16_t WARP_OPEN_CAVE_WTR = 196; // Water
 const uint16_t WARP_OPEN_CAVE_MFT =  84; // Mineshaft
+const uint16_t WARP_OPEN_D01 = 158;
 
 const uint16_t TRAP = 27;
 
@@ -32,7 +38,8 @@ enum TriggerEvent
     MSG_SIGN_WOOD_MOSS,
     MSG_NPC,
     TAKE_DMG,
-    HEAL
+    HEAL,
+    CHEST
 };
 
 /**
@@ -47,6 +54,7 @@ struct TriggerData
     SDL_Rect spawnPos = { 0, 0, PLAYER_SIZE, PLAYER_SIZE };
     std::string msg = "Default msg.";
     int amount = 1;
+    ItemType itemType = ItemType::DROP;
 
     bool oneShot = false;
     bool isActive = true;
@@ -70,7 +78,7 @@ struct ObjectData
  */
 struct MapData
 {
-    std::string atlas = "assets/testWorldAtlas.png";
+    std::string atlas = WORLD_ATLAS_1;
 
     int tileSize  = 16;
     int mapWidth  = 0;
@@ -91,7 +99,7 @@ class LevelManager
     public:
         static void getTestMap(MapData &level)
         {
-            level.atlas = "assets/worldAtlas/worldAtlas_1.png";
+            level.atlas = WORLD_ATLAS_1;
 
             level.mapWidth = 30;
             level.mapHeight = 20;
@@ -121,9 +129,9 @@ class LevelManager
 
             // NPC, signs, locked doors...
             level.objectMap = {
-                { SIGN_MOSSED, { 336, 128, 16, 16 }, true, { ITEM_HITBOX, TriggerEvent::MSG_SIGN_MOSS, TriggerType::INTERACTIVE, "", {}, "Cueva loka </up>\nNada más y nada menos.\nEres un </red>POBRE</>." } },
+                { SIGN_MOSSED, { 336, 128, 16, 16 }, true, { ITEM_HITBOX, TriggerEvent::MSG_SIGN_MOSS, TriggerType::INTERACTIVE, "", {}, "Cueva loka </up>\nNada más y nada menos.\nEres un </red>POBRE</>.", 0, DROP } },
                 { TRAP, { 240, 160, 16, 16 }, true, { DAMAGE_HITBOX, TriggerEvent::TAKE_DMG, TriggerType::ON_ENTER, "", {}, "Damaged 4!", 4 } },
-                { WARP_OPEN_CAVE_GND, { 320, 112, 16, 16 }, true, { WARP_HITBOX, TriggerEvent::CHANGE_MAP, TriggerType::ON_ENTER, "testSecret", { 144 - 8, 48, PLAYER_SIZE, PLAYER_SIZE }, "" } } // Warp
+                { WARP_OPEN_CAVE_GND, { 320, 112, 16, 16 }, true, { WARP_HITBOX, TriggerEvent::CHANGE_MAP, TriggerType::ON_ENTER, "testSecret", { 144 - 8, 48, PLAYER_SIZE, PLAYER_SIZE }, "", 0, DROP } } // Warp
             };
 
             level.decorationMap = {
@@ -198,7 +206,7 @@ class LevelManager
 
         static void getTestSecretMap(MapData &level)
         {
-            level.atlas = "assets/worldAtlas/worldAtlas_1.png";
+            level.atlas = WORLD_ATLAS_1;
 
             level.mapWidth = 20;
             level.mapHeight = 20;
@@ -306,7 +314,7 @@ class LevelManager
 
         static void getTestDungeonMap(MapData &level)
         {
-            level.atlas = "assets/worldAtlas/dungeonAtlas_1.png";
+            level.atlas = DUNGEON_ATLAS_1;
 
             level.mapWidth = 40;
             level.mapHeight = 20;
@@ -336,14 +344,15 @@ class LevelManager
 
             // NPC, signs, locked doors...
             level.objectMap = {
-                { 110, { 112, 288, 16, 16 }, true, { WARP_HITBOX, TriggerEvent::CHANGE_MAP, TriggerType::ON_ENTER, "test", { 320 - 8, 112, PLAYER_SIZE, PLAYER_SIZE }, "WARPED TO TEST MAP!" } } // Warp
+                { 158, { 112, 288, 16, 16 }, true, { WARP_HITBOX, TriggerEvent::CHANGE_MAP, TriggerType::ON_ENTER, "test", { 320 - 8, 112, PLAYER_SIZE, PLAYER_SIZE }, "", 1, HEART_CONTAINER } }, // Warp
+                { D01_CHEST, { 112, 48, 16, 16 }, true, { ITEM_HITBOX, TriggerEvent::CHEST, TriggerType::INTERACTIVE, "", {}, "", 1, HEART_CONTAINER, true } } // CHEST
             };
 
             level.decorationMap = {
                  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                  0, 0, 0, 0,72,73,40, 0,39,72,73, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                  0, 0, 0,0,88,89,56, 0,55,88,89,0, 0, 0, 0, 0,38, 0, 0, 0, 0,38, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                 0, 0, 0,20,41,42, 0,16, 0,41,42,20, 0, 0, 0, 0,54, 0, 0, 0, 0,54, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                 0, 0, 0,20,41,42, 0,0, 0,41,42,20, 0, 0, 0, 0,54, 0, 0, 0, 0,54, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                  0,74,75,43, 0, 0, 0, 0, 0, 0, 0, 0,107,108,105,106, 0, 0, 0,8,12,44,78,79, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                  0,90,91,59, 0, 0, 0, 0, 0, 0, 0, 0,123,124,121,122,0, 0, 0,24,28,60,94,95, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,

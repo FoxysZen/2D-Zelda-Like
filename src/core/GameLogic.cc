@@ -2,6 +2,7 @@
 #include "Item.h"
 #include "Player.h"
 #include <SDL2/SDL_rect.h>
+#include <cstddef>
 
 GameLogic::GameLogic()
 {
@@ -33,15 +34,18 @@ void GameLogic::init(int _scale, int _screenWidth, int _screenHeight,
     // Test items
     itemPool[0].spawn(
         ItemType::HEART_CONTAINER,
-        { 128, 128, 16, 16 }
+        { 128, 128, 16, 16 },
+        GROUND_ITEM
     );
     itemPool[1].spawn(
         ItemType::HEART,
-        { 128, 160, 16, 16 }
+        { 128, 160, 16, 16 },
+        GROUND_ITEM
     );
     itemPool[2].spawn(
         ItemType::RUPEE,
-        { 160, 128, 16, 16 }
+        { 160, 128, 16, 16 },
+        GROUND_ITEM
     );
 }
 
@@ -116,23 +120,31 @@ void GameLogic::loadLevel(const std::string &levelName)
         }
     }
 
-    triggers.reserve(map->objectMap.size() + bushCount);
+    size_t objMapSize = map->objectMap.size();
+    triggers.reserve(objMapSize + bushCount);
 
-    for (const auto &data : map->objectMap)
+    for (size_t i = 0; i < objMapSize; ++i)
     {
-        triggers.push_back(createTriggerFromData(data));
+        triggers.push_back(createTriggerFromData(map->objectMap[i], i));
     }
 
     int size = map->decorationMap.size();
     for (int i = 0; i < size; ++i)
     {
-        if (map->decorationMap[i] == BUSH_TILE)
+        if (map->atlas == WORLD_ATLAS_1)
         {
-            triggers.push_back(createBushTrigger(i, map->mapWidth,
-                                                 map->tileSize, true));
-            triggers.push_back(createBushTrigger(i, map->mapWidth,
-                                                 map->tileSize, false));
+            if (map->decorationMap[i] == BUSH_TILE)
+            {
+                triggers.push_back(createBushTrigger(i, map->mapWidth,
+                                                     map->tileSize, true));
+                triggers.push_back(createBushTrigger(i, map->mapWidth,
+                                                     map->tileSize, false));
+            }
         }
+        //else if (map->atlas == DUNGEON_ATLAS_1)
+        //{
+
+        //}
     }
 
     for (auto &trigger : triggers)
@@ -174,6 +186,11 @@ const std::string GameLogic::getDialogueBoxName() const
 const std::array<Item, 256> *GameLogic::getItemPool() const
 {
     return &itemPool;
+}
+
+const SDL_Rect *GameLogic::getKeySpritePos() const
+{
+    return &spriteKeyItem;
 }
 
 bool GameLogic::isRunning() const
@@ -332,6 +349,11 @@ void GameLogic::checkTriggerCollisions()
                         (playerWorldHitbox.y + playerWorldHitbox.h - 1) / tileSize);
 
     bool actionPressed = checkKeyPressed("action");
+    if (actionPressed && isPlayerReading &&
+        player.getState() == PlayerStateMachine::ITEM_HOLD)
+    {
+        showMessage("");
+    }
 
     std::unordered_set<TriggerZone*> checkedTriggers;
 
@@ -341,12 +363,18 @@ void GameLogic::checkTriggerCollisions()
         {
             int index = y * mapWidth + x;
 
-            for (TriggerZone *trigger : triggerGrid[index]) 
+            for (TriggerZone *trigger : triggerGrid[index])
             {
                 if (checkedTriggers.insert(trigger).second) 
                 {
                     trigger->checkCollisions(playerWorldHitbox, actionPressed, 
                                             false);
+                }
+
+                if (mapChanged) // Avoid searching in empty data structures
+                {
+                    mapChanged = false;
+                    return;
                 }
             }
         }
@@ -368,6 +396,12 @@ void GameLogic::checkTriggerCollisions()
 
         if (SDL_HasIntersection(&playerWorldHitbox, &itemWorldCol))
         {
+            if (item.isKeyItem())
+            {
+                spriteKeyItem = item.getSpritePos();
+                player.setState(PlayerStateMachine::ITEM_HOLD);
+                showMessage("</red>[GameLogic]</> test msg");
+            }
             updateStats(item.getType());
             item.setPickable(false);
         }
@@ -440,7 +474,7 @@ bool GameLogic::checkKeyPressed(const std::string &action)
     return isPressed;
 }
 
-TriggerZone GameLogic::createTriggerFromData(const ObjectData &data)
+TriggerZone GameLogic::createTriggerFromData(const ObjectData &data, size_t i)
 {
     TriggerCallback action = nullptr;
 
@@ -459,6 +493,8 @@ TriggerZone GameLogic::createTriggerFromData(const ObjectData &data)
                 const MapData *map = tilemap.getCurrentMap();
                 int tileSize = map->tileSize;
                 camera.setMapBounds(map->mapWidth * tileSize, map->mapHeight * tileSize);
+
+                mapChanged = true;
             };
             break;
         case TriggerEvent::MSG_SIGN:
@@ -501,6 +537,14 @@ TriggerZone GameLogic::createTriggerFromData(const ObjectData &data)
             action = [this, data](TriggerZone*) {
                 this->player.heal(data.trigger.amount);
                 showConsoleMessage(data.trigger.msg);
+            };
+            break;
+        case TriggerEvent::CHEST:
+            action = [this, data, i](TriggerZone*) {
+                this->addTemporalItem(data.trigger.itemType, data.position,
+                                      SourceItem::CHEST_ITEM);
+                // Change sprite to opened chest
+                triggers[i].setTileId(data.tileId + 1);
             };
             break;
         case TriggerEvent::NONE:
@@ -612,5 +656,35 @@ void GameLogic::updateStats(ItemType type)
             break;
         case JAM:
             break;
+        case DROP:
+          break;
+        }
+}
+
+void GameLogic::addTemporalItem(ItemType type, const SDL_Rect &pos,
+                                SourceItem src)
+{
+    SDL_Rect col = { -4, -4, 24, 24 };
+    ItemType itemType = type;
+    if (type == ItemType::DROP)
+    {
+        if (player.getHealth() < player.getMaxHealth())
+        {
+            itemType = ItemType::HEART;
+        }
+        else itemType = ItemType::RUPEE;
     }
+
+    for (Item &item : itemPool)
+    {
+        if (!item.isPickable())
+        {
+            item.spawn(itemType, pos, src);
+            item.setCollision(&col);
+            return;
+        }
+    }
+
+    itemPool[itemPoolIdx].spawn(itemType, pos, src);
+    itemPool[itemPoolIdx++].setCollision(&col);
 }

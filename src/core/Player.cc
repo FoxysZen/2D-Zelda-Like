@@ -60,6 +60,14 @@ void Player::updateSprite()
         }
         return; // Freeze on last frame
     }
+    else if (state == PlayerStateMachine::ITEM_HOLD)
+    {
+        if (animationFrame < ITEM_HOLD_FRAMES - 1)
+        {
+            ++animationFrame;
+        }
+        return; // Freeze on last frame
+    }
 
     ++animationFrame;
 
@@ -136,6 +144,13 @@ const SDL_Rect Player::getSpritePos() const
     {
         pos = PLAYER_ATTACK;
         frames = ATTACK_FRAMES;
+    }
+    else if (state == PlayerStateMachine::ITEM_HOLD)
+    {
+        pos = PLAYER_ITEM_HOLD;
+        frames = ITEM_HOLD_FRAMES;
+        pos.x += animationFrame * SPRITE_SIZE;
+        return pos;
     }
 
     if (direction == Direction::LEFT || direction == Direction::RIGHT)
@@ -253,6 +268,11 @@ PlayerStateMachine Player::getState() const
 int Player::getHealth() const
 {
     return health;
+}
+
+int Player::getMaxHealth() const
+{
+    return maxHealth;
 }
 
 void Player::setPosition(const SDL_Rect &newPos)

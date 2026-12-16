@@ -23,6 +23,53 @@
 #define SIGN_WOOD_BOX "assets/UI/dialogue_box/dialogue_box_sign_wood.png"
 #define SIGN_WOOD_MOSS_BOX "assets/UI/dialogue_box/dialogue_box_sign_wood_moss.png"
 
+// Tile IDs
+// Water tile
+static constexpr uint16_t waterFull_TILE = 252;
+// Water inside
+static constexpr uint16_t waterInsideCornerUL_TILE = 220;
+static constexpr uint16_t waterInsideCornerDL_TILE = 236;
+static constexpr uint16_t waterInsideCornerUR_TILE = 222;
+static constexpr uint16_t waterInsideCornerDR_TILE = 238;
+// Water outside
+static constexpr uint16_t waterOutsideCornerUL_TILE = 214;
+static constexpr uint16_t waterOutsideCornerDL_TILE = 246;
+static constexpr uint16_t waterOutsideCornerUR_TILE = 218;
+static constexpr uint16_t waterOutsideCornerDR_TILE = 250;
+// Water sides
+static constexpr uint16_t waterSideU_TILE = 216;
+static constexpr uint16_t waterSideL_TILE = 230;
+static constexpr uint16_t waterSideR_TILE = 234;
+static constexpr uint16_t waterSideD_TILE = 248;
+
+// Flora
+static constexpr uint16_t blueFlower_TILE  = 6;
+static constexpr uint16_t whiteFlower_TILE = 22;
+static constexpr uint16_t redMushroom_TILE = 38;
+static constexpr uint16_t bush_TILE = 10;
+static constexpr uint16_t cutBush_TILE = 41;
+
+// Dungeon
+static constexpr uint16_t groundFlameTorch_TILE = 4;
+static constexpr uint16_t groundLitTorch_TILE = 20;
+
+static constexpr uint16_t alchemicCircleUL_TILE = 8;
+static constexpr uint16_t alchemicCircleUR_TILE = 12;
+static constexpr uint16_t alchemicCircleDL_TILE = 24;
+static constexpr uint16_t alchemicCircleDR_TILE = 28;
+
+// Hitboxes
+// Interactable (Blue)
+static constexpr uint16_t SIGN_NORMAL_TILE = 242;
+static constexpr uint16_t SIGN_MOSSED_TILE = 243;
+static constexpr uint16_t WORLD_CHEST_TILE = 26;
+static constexpr uint16_t D01_CHEST_TILE = 16;
+static constexpr uint16_t WARP_OPEN_CAVE_GND_TILE =  52; // Ground
+static constexpr uint16_t WARP_OPEN_CAVE_WTR_TILE = 196; // Water
+static constexpr uint16_t WARP_OPEN_CAVE_MFT_TILE =  84; // Mineshaft
+// Damage (Red)
+static constexpr uint16_t TRAP_TILE = 27;
+
 /**
  * @brief Handles all core game logic, state updates, and main loop flags.
  */
@@ -100,6 +147,12 @@ class GameLogic
          * @return constant pointer to std::array<Item, 256>.
          */
         const std::array<Item, 256> *getItemPool() const;
+        /**
+         * @brief Gets the Key Item Sprite Position.
+         * 
+         * @return constant pointer to  SDL_Rect.
+         */
+        const SDL_Rect *getKeySpritePos() const;
 
         /**
          * @brief Checks if the main loop is currently active.
@@ -160,25 +213,46 @@ class GameLogic
          * @brief Creates a trigger from objectData.
          * 
          * @param data The objectData with the trigger information.
+         * @param i    The position of the object in the vector.
          * @return TriggerZone
          */
-        TriggerZone createTriggerFromData(const ObjectData &data);
+        TriggerZone createTriggerFromData(const ObjectData &data, size_t i);
         /**
          * @brief Creates 2 triggers. One for the particles and one for attack.
          * 
-         * @param i      The position of the bush in the vector.
-         * @param width  The width of the map.
-         * @param height The height of the map.
+         * @param i        The position of the bush in the vector.
+         * @param width    The width of the map.
+         * @param tileSize The height of the map.
+         * @param oneShot  One execution trigger.
          * @return TriggerZone 
          */
         TriggerZone createBushTrigger(int i, int width, int tileSize,
                                       bool oneShot);
+        /**
+         * @brief Create a Chest Trigger.
+         * 
+         * @param i        The position of the bush in the vector.
+         * @param width    The width of the map.
+         * @param tileSize The height of the map.
+         * @param item     Type of item to drop.
+         * @return TriggerZone 
+         */
+        TriggerZone createChestTrigger(int i, int width, int tileSize, 
+                                       ItemType item);
         /**
          * @brief Updates the stats of the game accordingly to the item obtained.
          * 
          * @param type The type of the item.
          */
         void updateStats(ItemType type);
+        /**
+         * @brief Adds a temporal item in the itemPool
+         * 
+         * @param type   The type of the item.
+         * @param pos    The world position of the item.
+         * @param src    The SourceItem of the item.
+         */
+        void addTemporalItem(ItemType type, const SDL_Rect &pos, SourceItem src);
 
         /**
          * @brief Action that prints a msg in the textBox.
@@ -214,17 +288,20 @@ class GameLogic
 
         std::vector<TriggerZone> triggers;
         std::vector<std::vector<TriggerZone*>> triggerGrid;
+        bool mapChanged = false;
 
         // UI
         std::string currentText = "";
         bool textBoxVisibility = false;
         bool isPlayerReading = false;
         std::string dialogueBox = ELEGANT_BOX;
+        SDL_Rect spriteKeyItem = { 0, 0, 16, 16 };
 
         // Items
         std::array<Item, 16> permanentItemPool;
         std::array<Item, 256> itemPool;
+        uint8_t itemPoolIdx = 0;
 
         // Trigger tiles
-        const uint16_t BUSH_TILE = 10;
+        static constexpr uint16_t BUSH_TILE = 10;
 };

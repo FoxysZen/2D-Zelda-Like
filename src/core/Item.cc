@@ -27,7 +27,7 @@ void Item::updateItem(float deltaTime)
     }
 }
 
-void Item::spawn(ItemType _type, const SDL_Rect &_position)
+void Item::spawn(ItemType _type, const SDL_Rect &_position, SourceItem _src)
 {
     type = _type;
     setSprite();
@@ -35,6 +35,7 @@ void Item::spawn(ItemType _type, const SDL_Rect &_position)
     pickable = true;
     hasAnimation = isAnimated();
     bigShadow = isBigShadow();
+    source = _src;
 
     floatTimer = 0.0f;
     offsetPosY = 0;
@@ -75,6 +76,11 @@ void Item::setPickable(bool _pickable)
     pickable = _pickable;
 }
 
+void Item::setCollision(const SDL_Rect *collider)
+{
+    collision = *collider;
+}
+
 bool Item::isPickable() const
 {
     return pickable;
@@ -91,6 +97,7 @@ bool Item::isAnimated() const
     
     case HEART:
     case JAM:
+    case DROP:
         return false;
     }
 
@@ -110,10 +117,16 @@ bool Item::isBigShadow() const
     case HEART:
     case RUPEE:
     case JAM:
+    case DROP:
         return false;
     }
 
     return true;
+}
+
+bool Item::isKeyItem() const
+{
+    return source == CHEST_ITEM; // || check_save_file(type) to check if its a new item.+
 }
 
 void Item::updateAnimation()
@@ -137,6 +150,7 @@ void Item::setSprite()
         spritePos = { 0, 0, 16, 16 };
         break;
     case HEART:
+    case DROP:
         spritePos = { 0, 32, 16, 16 };
         break;
     case RUPEE:
