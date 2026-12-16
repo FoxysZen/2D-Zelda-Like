@@ -457,7 +457,7 @@ void RenderEngine::render(GameLogic *game)
     int currentHealth = player->getHealth();
     for (int i = 0; i < maxHealth; i += 4)
     {
-        if (i == 40)
+        if (i != 0 && i % 40 == 0)
         {
             healthScreenPos.x = healthPos->x * scale;
             healthScreenPos.y += (ui.TILE_SIZE + 1) * scale;
