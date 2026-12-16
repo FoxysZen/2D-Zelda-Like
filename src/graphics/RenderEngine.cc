@@ -212,7 +212,7 @@ void RenderEngine::render(GameLogic *game)
         if (!item.isPickable()) continue;
 
         SDL_Rect tileTexture = item.getSpritePos();
-
+        
         const SDL_Rect *position = item.getPosition();
         int offset = item.getOffset();
         SDL_Rect tilePos = {
@@ -221,7 +221,17 @@ void RenderEngine::render(GameLogic *game)
             position->w * scale,
             position->h * scale
         };
+        SDL_Rect shadowPos = {
+            (position->x - viewPort.x) * scale,
+            (position->y - viewPort.y) * scale,
+            position->w * scale,
+            position->h * scale
+        };
 
+        const SDL_Rect *shadow =
+            (item.isBigShadow()) ? &BIG_SHADOW : &SMALL_SHADOW;
+        
+        SDL_RenderCopy(renderer, atlases[ITEM_ATLAS], shadow, &shadowPos);
         SDL_RenderCopy(renderer, atlases[ITEM_ATLAS], &tileTexture, &tilePos);
     }
 

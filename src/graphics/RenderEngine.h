@@ -15,6 +15,9 @@
 #include <string>
 #include <unordered_map>
 
+constexpr SDL_Rect SMALL_SHADOW { 16, 32, 16, 16 };
+constexpr SDL_Rect BIG_SHADOW { 32, 32, 16, 16 };
+
 enum Atlas
 {
     OVER_WORLD_01,

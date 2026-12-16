@@ -32,12 +32,10 @@ class Item
         /**
          * @brief Selects a free item or changes the oldest to match the new.
          * 
-         * @param _type      The type of item to spawn.
-         * @param _spritePos The position of the sprite of the new item.
-         * @param _position  The in world position of the item.
+         * @param _type         The type of item to spawn.
+         * @param _position     The in world position of the item.
          */
-        void spawn(ItemType _type, const SDL_Rect &_spritePos, 
-                   const SDL_Rect &_position);
+        void spawn(ItemType _type, const SDL_Rect &_position);
 
         /**
          * @brief Gets the current sprite position.
@@ -89,6 +87,19 @@ class Item
          * @return true if pickable, otherwise false.
          */
         bool isPickable() const;
+        /**
+         * @brief Checks if the item has animation.
+         * 
+         * @return True if the item has 4 frame animation, otherwise false and 
+         *         sets to 1 frame animation.
+         */
+        bool isAnimated() const;
+        /**
+         * @brief Checks if the item is big.
+         * 
+         * @return true if it is big, otherwise false.
+         */
+        bool isBigShadow() const;
 
     private:
         
@@ -96,6 +107,10 @@ class Item
          * @brief Updates the sprite of the item.
          */
         void updateAnimation();
+        /**
+         * @brief Sets the Sprite of the item based on the type
+         */
+        void setSprite();
 
         // Graphics
         std::string currentAtlas = "assets/itemAtlas.png";
@@ -112,7 +127,9 @@ class Item
         // Animation
         int animationFrame = 0;
         int offsetPosY = 0;
-        bool floatUp = false;
+        bool floatUp = true;
+        bool hasAnimation = false;
+        bool bigShadow = false;
         static constexpr uint8_t SPRITE_SIZE = 16;
         uint8_t IDLE_FRAMES = 4;
         float floatTimer = 0.0f;

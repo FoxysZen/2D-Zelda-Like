@@ -30,11 +30,18 @@ void GameLogic::init(int _scale, int _screenWidth, int _screenHeight,
         currentMap->mapHeight * currentMap->tileSize
     );
 
-    // Test item
+    // Test items
     itemPool[0].spawn(
         ItemType::HEART_CONTAINER,
-        { 0, 16, 16, 16 },
         { 128, 128, 16, 16 }
+    );
+    itemPool[1].spawn(
+        ItemType::HEART,
+        { 128, 160, 16, 16 }
+    );
+    itemPool[2].spawn(
+        ItemType::RUPEE,
+        { 160, 128, 16, 16 }
     );
 }
 
