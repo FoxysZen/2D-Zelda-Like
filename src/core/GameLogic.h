@@ -17,11 +17,11 @@
 #include <unordered_set>
 #include <vector>
 
-#define ELEGANT_BOX "assets/dialogue_box/dialogue_box_elegant.png"
-#define SIGN_BOX "assets/dialogue_box/dialogue_box_sign.png"
-#define SIGN_MOSS_BOX "assets/dialogue_box/dialogue_box_sign_moss.png"
-#define SIGN_WOOD_BOX "assets/dialogue_box/dialogue_box_sign_wood.png"
-#define SIGN_WOOD_MOSS_BOX "assets/dialogue_box/dialogue_box_sign_wood_moss.png"
+#define ELEGANT_BOX "assets/UI/dialogue_box/dialogue_box_elegant.png"
+#define SIGN_BOX "assets/UI/dialogue_box/dialogue_box_sign.png"
+#define SIGN_MOSS_BOX "assets/UI/dialogue_box/dialogue_box_sign_moss.png"
+#define SIGN_WOOD_BOX "assets/UI/dialogue_box/dialogue_box_sign_wood.png"
+#define SIGN_WOOD_MOSS_BOX "assets/UI/dialogue_box/dialogue_box_sign_wood_moss.png"
 
 /**
  * @brief Handles all core game logic, state updates, and main loop flags.
