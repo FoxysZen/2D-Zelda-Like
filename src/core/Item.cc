@@ -126,7 +126,8 @@ bool Item::isBigShadow() const
 
 bool Item::isKeyItem() const
 {
-    return source == CHEST_ITEM; // || check_save_file(type) to check if its a new item.+
+    // || check_save_file(type) to check if its a new item.+
+    return source == CHEST_ITEM || type == ItemType::HEART_CONTAINER;
 }
 
 void Item::updateAnimation()

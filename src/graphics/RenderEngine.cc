@@ -434,7 +434,8 @@ void RenderEngine::render(GameLogic *game)
 
     if (player->getState() == PlayerStateMachine::ITEM_HOLD)
     {
-        SDL_Rect tilePos = { 80 * scale, 80 * scale, 16 * scale, 16 * scale };
+        SDL_Rect tilePos = playerPos;
+        tilePos.y -= 16 * scale;
         SDL_RenderCopy(
             renderer,
             atlases[ITEM_ATLAS],

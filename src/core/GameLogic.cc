@@ -67,7 +67,7 @@ void GameLogic::update(const float &_deltaTime)
             << pos->y << " | Health: " << player.getHealth() << std::endl;
     }
 
-    if (checkKeyPressed("revive"))
+    if (checkKeyPressed("revive") && !isPlayerReading)
     {
         player.heal(100);
         player.setState(PlayerStateMachine::IDLE);
@@ -407,7 +407,7 @@ void GameLogic::checkTriggerCollisions()
         }
     }
 
-    if (checkKeyPressed("attack"))
+    if (checkKeyPressed("attack") && !isPlayerReading)
     {
         player.setState(PlayerStateMachine::ATTACKING);
     }
@@ -495,6 +495,7 @@ TriggerZone GameLogic::createTriggerFromData(const ObjectData &data, size_t i)
                 camera.setMapBounds(map->mapWidth * tileSize, map->mapHeight * tileSize);
 
                 mapChanged = true;
+                isPlayerReading = false;
             };
             break;
         case TriggerEvent::MSG_SIGN:
@@ -540,6 +541,7 @@ TriggerZone GameLogic::createTriggerFromData(const ObjectData &data, size_t i)
             };
             break;
         case TriggerEvent::CHEST:
+            dialogueBox = ELEGANT_BOX;
             action = [this, data, i](TriggerZone*) {
                 this->addTemporalItem(data.trigger.itemType, data.position,
                                       SourceItem::CHEST_ITEM);
