@@ -1,17 +1,28 @@
 #include "Player.h"
+#include "SaveManager.h"
 
 Player::Player() {}
 
 Player::~Player() {}
 
-int Player::init(const SDL_Rect &_spritePos, const SDL_Rect &_pos, 
-                 const SDL_Rect &_col)
+int Player::init(const SDL_Rect &_pos, const SDL_Rect &_col,
+                 const SaveData &data)
 {
-    spritePos = _spritePos;
+    spritePos = { 0, 16, 16, 16 };
     position = _pos;
+    position.w = SPRITE_SIZE;
+    position.h = SPRITE_SIZE;
     rawPosX = _pos.x;
     rawPosY = _pos.y;
     collision = _col;
+
+    direction = data.dir;
+
+    health = data.health;
+    maxHealth = data.maxHealth;
+    attackDamage = data.attackDamage;
+    defense = data.defense;
+    rupees = data.rupees;
 
     return 0;
 }
@@ -351,4 +362,20 @@ void Player::addHeart()
 {
     if (maxHealth + 4 <= maxGameHealth) maxHealth += 4;
     health = maxHealth;
+}
+
+void Player::addRupee()
+{
+    ++rupees;
+}
+
+void Player::updateData(SaveData &saveData)
+{
+    saveData.position = position;
+    saveData.dir = direction;
+    saveData.health = health;
+    saveData.maxHealth = maxHealth;
+    saveData.attackDamage = attackDamage;
+    saveData.defense = defense;
+    saveData.rupees = rupees;
 }

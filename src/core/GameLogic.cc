@@ -1,8 +1,13 @@
 #include "GameLogic.h"
+#include "GameFlags.h"
 #include "Item.h"
 #include "Player.h"
+#include "SaveManager.h"
 #include <SDL2/SDL_rect.h>
 #include <cstddef>
+#include <variant>
+
+#define castFlag(k) static_cast<std::size_t>(k)
 
 GameLogic::GameLogic()
 {
@@ -19,9 +24,18 @@ void GameLogic::init(int _scale, int _screenWidth, int _screenHeight,
     screenHeight = _screenHeight;
     input = &_inputManager;
 
+    if (!SaveManager::load(saveData, saveFileSelected))
+    {
+        std::cout << "[GameLogic] No savefile found (" << saveFileSelected 
+            << "). A new one will be created.\n";
+        SaveManager::setDefault(saveData);
+    }
+
+    // TESTING
+    saveData.objects.set(castFlag(ObjectFlag::HAS_SWORD));
+
     initPlayer();
-    loadLevel("testDungeon");
-    //loadLevel("test");
+    loadLevel(saveData.mapName);
 
     const MapData *currentMap = tilemap.getCurrentMap();
     camera.init(
@@ -32,26 +46,48 @@ void GameLogic::init(int _scale, int _screenWidth, int _screenHeight,
     );
 
     // Test items
-    itemPool[0].spawn(
-        ItemType::HEART_CONTAINER,
-        { 128, 128, 16, 16 },
-        GROUND_ITEM
-    );
+    if (!saveData.objects.test(castFlag(ObjectFlag::HC_01)))
+    {
+        itemPool[0].spawn(
+            ItemType::HEART_CONTAINER,
+            { 128, 128, 16, 16 },
+            GROUND_ITEM,
+            ObjectFlag::HC_01
+        );
+    }
     itemPool[1].spawn(
         ItemType::HEART,
         { 128, 160, 16, 16 },
-        GROUND_ITEM
+        GROUND_ITEM,
+        ObjectFlag::HC_02
     );
     itemPool[2].spawn(
         ItemType::RUPEE,
         { 160, 128, 16, 16 },
-        GROUND_ITEM
+        GROUND_ITEM,
+        std::monostate{}
     );
 }
 
 void GameLogic::update(const float &_deltaTime)
 {
     deltaTime = _deltaTime;
+
+    if (mapChanged)
+    {
+        mapChanged = false;
+        player.setPosition(nextSpawnPos);
+        camera.centerCamera(nextSpawnPos.x, nextSpawnPos.y);
+
+        loadLevel(nextMapName);
+
+        const MapData *map = tilemap.getCurrentMap();
+        camera.setMapBounds(map->mapWidth * map->tileSize,
+                            map->mapHeight * map->tileSize);
+
+        isPlayerReading = false;
+        return;
+    }
 
     checkTriggerCollisions();
 
@@ -72,6 +108,18 @@ void GameLogic::update(const float &_deltaTime)
         player.heal(100);
         player.setState(PlayerStateMachine::IDLE);
         std::cout << "[GameLogic] Player revived!\n";
+    }
+
+    if (checkKeyPressed("saveFile"))
+    {
+        std::cout << "[GameLogic] File: " << saveFileSelected << " saved!\n";
+        updateSavedData();
+        SaveManager::save(saveData, saveFileSelected);
+    }
+    if (checkKeyPressed("deleteSaveFile"))
+    {
+        std::cout << "[GameLogic] File: " << saveFileSelected << " deleted!\n";
+        SaveManager::deleteSave(saveFileSelected);
     }
 }
 
@@ -125,6 +173,27 @@ void GameLogic::loadLevel(const std::string &levelName)
 
     for (size_t i = 0; i < objMapSize; ++i)
     {
+        bool test = false;
+        const AnyFlag &flag = map->objectMap[i].trigger.flag;
+        if (auto *f = std::get_if<ChestFlag>(&flag))
+        {
+            test = saveData.chests.test(castFlag(*f));
+        }
+        else if (auto *f = std::get_if<ObjectFlag>(&flag))
+        {
+            test = saveData.objects.test(castFlag(*f));
+        }
+        else if (auto *f = std::get_if<MissionFlag>(&flag))
+        {
+            test = saveData.missions.test(castFlag(*f));
+        }
+        else if (auto *f = std::get_if<DoorFlag>(&flag))
+        {
+            test = saveData.doors.test(castFlag(*f));
+        }
+
+        if (test) continue;
+
         triggers.push_back(createTriggerFromData(map->objectMap[i], i));
     }
 
@@ -293,9 +362,7 @@ void GameLogic::handlePlayerMovement(float dirX, float dirY)
 
 void GameLogic::initPlayer()
 {
-    SDL_Rect sprite = {0, 0, 16, 16};
-
-    player.init(sprite, {96, 96, 16, 16}, {3, 10, 10, 5});
+    player.init(saveData.position, {3, 10, 10, 5}, saveData);
 }
 
 void GameLogic::registerTriggerInGrid(TriggerZone *trigger)
@@ -373,7 +440,6 @@ void GameLogic::checkTriggerCollisions()
 
                 if (mapChanged) // Avoid searching in empty data structures
                 {
-                    mapChanged = false;
                     return;
                 }
             }
@@ -404,10 +470,16 @@ void GameLogic::checkTriggerCollisions()
             }
             updateStats(item.getType());
             item.setPickable(false);
+            AnyFlag flag = item.getFlag();
+            if (auto *f = std::get_if<ObjectFlag>(&flag))
+            {
+                saveData.objects.set(castFlag(*f));
+            }
         }
     }
 
-    if (checkKeyPressed("attack") && !isPlayerReading)
+    if (checkKeyPressed("attack") && !isPlayerReading &&
+        saveData.objects.test(castFlag(ObjectFlag::HAS_SWORD)))
     {
         player.setState(PlayerStateMachine::ATTACKING);
     }
@@ -470,6 +542,14 @@ bool GameLogic::checkKeyPressed(const std::string &action)
     {
         isPressed = true;
     }
+    else if (action == "saveFile" && input->isKeyPressed(SDL_SCANCODE_2))
+    {
+        isPressed = true;
+    }
+    else if (action == "deleteSaveFile" && input->isKeyPressed(SDL_SCANCODE_3))
+    {
+        isPressed = true;
+    }
 
     return isPressed;
 }
@@ -482,49 +562,38 @@ TriggerZone GameLogic::createTriggerFromData(const ObjectData &data, size_t i)
     {
         case TriggerEvent::CHANGE_MAP:
             action = [this, data](TriggerZone *self) {
-                // Save player spawn pos before loading to avoid destroying 
-                // trigger information.
-                const SDL_Rect *spawnPos = self->getSpawnPos();
-                player.setPosition(*spawnPos);
-                camera.centerCamera(spawnPos->x, spawnPos->y);
-
-                // Load level.
-                this->loadLevel(data.trigger.map);
-                const MapData *map = tilemap.getCurrentMap();
-                int tileSize = map->tileSize;
-                camera.setMapBounds(map->mapWidth * tileSize, map->mapHeight * tileSize);
-
+                nextSpawnPos = *self->getSpawnPos();
+                nextMapName = data.trigger.map;
                 mapChanged = true;
-                isPlayerReading = false;
             };
             break;
         case TriggerEvent::MSG_SIGN:
-            dialogueBox = SIGN_BOX;
             action = [this, data](TriggerZone*) {
+                dialogueBox = SIGN_BOX;
                 showMessage(data.trigger.msg);
             };
             break;
         case TriggerEvent::MSG_SIGN_MOSS:
-            dialogueBox = SIGN_MOSS_BOX;
             action = [this, data](TriggerZone*) {
+                dialogueBox = SIGN_MOSS_BOX;
                 showMessage(data.trigger.msg);
             };
             break;
         case TriggerEvent::MSG_SIGN_WOOD:
-            dialogueBox = SIGN_WOOD_BOX;
             action = [this, data](TriggerZone*) {
+                dialogueBox = SIGN_WOOD_BOX;
                 showMessage(data.trigger.msg);
             };
             break;
         case TriggerEvent::MSG_SIGN_WOOD_MOSS:
-            dialogueBox = SIGN_WOOD_MOSS_BOX;
             action = [this, data](TriggerZone*) {
+                dialogueBox = SIGN_WOOD_MOSS_BOX;
                 showMessage(data.trigger.msg);
             };
             break;
         case TriggerEvent::MSG_NPC:
-            dialogueBox = ELEGANT_BOX;
             action = [this, data](TriggerZone*) {
+                dialogueBox = ELEGANT_BOX;
                 showMessage(data.trigger.msg);
             };
             break;
@@ -541,12 +610,13 @@ TriggerZone GameLogic::createTriggerFromData(const ObjectData &data, size_t i)
             };
             break;
         case TriggerEvent::CHEST:
-            dialogueBox = ELEGANT_BOX;
             action = [this, data, i](TriggerZone*) {
+                dialogueBox = ELEGANT_BOX;
                 this->addTemporalItem(data.trigger.itemType, data.position,
-                                      SourceItem::CHEST_ITEM);
+                                      SourceItem::CHEST_ITEM, std::monostate{});
                 // Change sprite to opened chest
                 triggers[i].setTileId(data.tileId + 1);
+                setFlag(data.trigger.flag);
             };
             break;
         case TriggerEvent::NONE:
@@ -653,6 +723,7 @@ void GameLogic::updateStats(ItemType type)
             player.addHeart();
             break;
         case RUPEE:
+            player.addRupee();
             break;
         case SWORD:
             break;
@@ -664,7 +735,7 @@ void GameLogic::updateStats(ItemType type)
 }
 
 void GameLogic::addTemporalItem(ItemType type, const SDL_Rect &pos,
-                                SourceItem src)
+                                SourceItem src, AnyFlag flag)
 {
     SDL_Rect col = { -4, -4, 24, 24 };
     ItemType itemType = type;
@@ -681,12 +752,39 @@ void GameLogic::addTemporalItem(ItemType type, const SDL_Rect &pos,
     {
         if (!item.isPickable())
         {
-            item.spawn(itemType, pos, src);
+            item.spawn(itemType, pos, src, flag);
             item.setCollision(&col);
             return;
         }
     }
 
-    itemPool[itemPoolIdx].spawn(itemType, pos, src);
+    itemPool[itemPoolIdx].spawn(itemType, pos, src, flag);
     itemPool[itemPoolIdx++].setCollision(&col);
+}
+
+void GameLogic::updateSavedData()
+{
+    saveData.mapName = tilemap.getCurrentMap()->name;
+    player.updateData(saveData);
+}
+
+void GameLogic::setFlag(const AnyFlag &_flag)
+{
+    const AnyFlag &flag = _flag;
+    if (auto *f = std::get_if<ChestFlag>(&flag))
+    {
+        saveData.chests.set(castFlag(*f));
+    }
+    else if (auto *f = std::get_if<ObjectFlag>(&flag))
+    {
+        saveData.objects.set(castFlag(*f));
+    }
+    else if (auto *f = std::get_if<MissionFlag>(&flag))
+    {
+        saveData.missions.set(castFlag(*f));
+    }
+    else if (auto *f = std::get_if<DoorFlag>(&flag))
+    {
+        saveData.doors.set(castFlag(*f));
+    }
 }

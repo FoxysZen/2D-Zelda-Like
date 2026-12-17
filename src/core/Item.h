@@ -1,4 +1,6 @@
 #pragma once
+#include "GameFlags.h"
+#include "../core/SaveManager.h"
 #include <SDL2/SDL_rect.h>
 #include <string>
 
@@ -46,7 +48,8 @@ class Item
          * @param _position     The in world position of the item.
          * @param _src          The source of the item.
          */
-        void spawn(ItemType _type, const SDL_Rect &_position, SourceItem _src);
+        void spawn(ItemType _type, const SDL_Rect &_position, SourceItem _src,
+                   AnyFlag _flag);
 
         /**
          * @brief Gets the current sprite position.
@@ -78,6 +81,12 @@ class Item
          * @return ItemType.
          */
         ItemType getType() const;
+        /**
+         * @brief Get the Flag of the item.
+         * 
+         * @return AnyFlag.
+         */
+        AnyFlag getFlag() const;
         
         /**
          * @brief Sets the visibility of the item.
@@ -147,6 +156,7 @@ class Item
         SourceItem source = SourceItem::GROUND_ITEM;
 
         ItemType type = ItemType::HEART;
+        AnyFlag flag;
 
         // Animation
         int animationFrame = 0;

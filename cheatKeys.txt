@@ -1,7 +1,7 @@
 0 - Pause Stop/Resume time.
 1 - Revive Player.
-2 -
-3 -
+2 - Save saveFile
+3 - Delete saveFile
 4 -
 5 -
 6 -

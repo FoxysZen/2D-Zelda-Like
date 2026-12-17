@@ -26,8 +26,12 @@ enum PlayerStateMachine
     DEFEATED,
     ATTACKING,
     ITEM_HOLD,
+    SWIM,
     SWIMMING
 };
+
+// Forward declaration
+struct SaveData;
 
 /**
  * @brief Handles the player's state, position, and sprite data.
@@ -41,12 +45,13 @@ class Player
         /**
          * @brief Initializes the player's initial position and sprite coordinates.
          * 
-         * @param _sprite The rectangle in the sprite atlas.
          * @param _pos The spawn position in world space.
+         * @param _col The collision dimensions.
+         * @param data The data struct with the stats.
          * @return 0 if no errors occur, otherwise 1.
          */
-        int init(const SDL_Rect &_spritePos, const SDL_Rect &_pos, 
-                 const SDL_Rect &_col);
+        int init(const SDL_Rect &_pos, const SDL_Rect &_col, 
+                 const SaveData &data);
 
         /**
          * @brief Moves the player in a certain direction.
@@ -188,6 +193,15 @@ class Player
          * @brief Adds 4 health points (one heart) to the player max health.
          */
         void addHeart();
+        /**
+         * @brief Adds 1 rupee.
+         */
+        void addRupee();
+
+        /**
+         * @brief Updates data parameters related to the player.
+         */
+        void updateData(SaveData &saveData);
 
     private:
         const uint8_t SPRITE_SIZE = 16;
@@ -197,11 +211,13 @@ class Player
         int maxHealth = 12; // Current maximum
         int maxGameHealth = 80; // Max obtainable health (20 hearts)
         int attackDamage = 4;
+        int defense = 0;
+        int rupees = 0;
 
         // Logic
-        SDL_Rect spritePos;
-        SDL_Rect position = {32, 32, SPRITE_SIZE, SPRITE_SIZE};
-        SDL_Rect collision = {3, 10, 10, 5};
+        SDL_Rect spritePos = { 0, 0, 16, 16 };
+        SDL_Rect position = { 32, 32, SPRITE_SIZE, SPRITE_SIZE };
+        SDL_Rect collision = { 3, 10, 10, 5 };
         float rawPosX = 32.0f, rawPosY = 32.0f;
         float subX = 0.0f, subY = 0.0f;
         float speed = 90.0f; // px/s

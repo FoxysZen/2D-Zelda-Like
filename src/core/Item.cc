@@ -27,9 +27,11 @@ void Item::updateItem(float deltaTime)
     }
 }
 
-void Item::spawn(ItemType _type, const SDL_Rect &_position, SourceItem _src)
+void Item::spawn(ItemType _type, const SDL_Rect &_position, SourceItem _src,
+                 AnyFlag _flag)
 {
     type = _type;
+    flag = _flag;
     setSprite();
     position = _position;
     pickable = true;
@@ -69,6 +71,11 @@ int Item::getOffset() const
 ItemType Item::getType() const
 {
     return type;
+}
+
+AnyFlag Item::getFlag() const
+{
+    return flag;
 }
 
 void Item::setPickable(bool _pickable)

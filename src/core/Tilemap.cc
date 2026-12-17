@@ -6,11 +6,11 @@ Tilemap::~Tilemap() {}
 
 void Tilemap::loadTileMap(const std::string &name)
 {
-    if (name == "test")
+    if (name == W01)
     {
         LevelManager::getTestMap(currentMap);
     }
-    else if (name == "testDungeon")
+    else if (name == D01)
     {
         LevelManager::getTestDungeonMap(currentMap);
     }

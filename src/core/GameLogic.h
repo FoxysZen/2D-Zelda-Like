@@ -11,6 +11,7 @@
 #include <SDL2/SDL_scancode.h>
 #include <SDL2/SDL_stdinc.h>
 #include <string>
+#include "SaveManager.h"
 #include "Tilemap.h"
 #include "Trigger.h"
 #include <sys/types.h>
@@ -248,11 +249,13 @@ class GameLogic
         /**
          * @brief Adds a temporal item in the itemPool
          * 
-         * @param type   The type of the item.
-         * @param pos    The world position of the item.
-         * @param src    The SourceItem of the item.
+         * @param type The type of the item.
+         * @param pos  The world position of the item.
+         * @param src  The SourceItem of the item.
+         * @param flag The flag of the item.
          */
-        void addTemporalItem(ItemType type, const SDL_Rect &pos, SourceItem src);
+        void addTemporalItem(ItemType type, const SDL_Rect &pos, 
+                             SourceItem src, AnyFlag flag);
 
         /**
          * @brief Action that prints a msg in the textBox.
@@ -267,6 +270,17 @@ class GameLogic
          */
         void showConsoleMessage(const std::string &msg) const;
 
+        /**
+         * @brief Updates the data in saveData.
+         */
+        void updateSavedData();
+        /**
+         * @brief Sets the selected flag.
+         * 
+         * @param _flag Flag to be setted.
+         */
+        void setFlag(const AnyFlag &_flag);
+
         bool running;
         bool debugMode = false;
         int scale = 1;
@@ -280,6 +294,9 @@ class GameLogic
         Tilemap tilemap;
         InputManager *input;
 
+        SaveData saveData;
+        std::string saveFileSelected = "devFile.xd";
+
         // Animations
         float bgRateAnimation = 0.2f;
         float playerRateAnimation = 0.125f;
@@ -289,6 +306,8 @@ class GameLogic
         std::vector<TriggerZone> triggers;
         std::vector<std::vector<TriggerZone*>> triggerGrid;
         bool mapChanged = false;
+        std::string nextMapName;
+        SDL_Rect nextSpawnPos;
 
         // UI
         std::string currentText = "";

@@ -1,10 +1,15 @@
 #pragma once
 #include <cstdint>
 #include "../core/Item.h"
+#include "../core/GameFlags.h"
 #include <SDL2/SDL_rect.h>
+#include "../core/SaveManager.h"
 #include <string>
 #include "../core/Trigger.h"
 #include <vector>
+
+#define W01 "test"
+#define D01 "testDungeon"
 
 #define WORLD_ATLAS_1 "assets/worldAtlas/worldAtlas_1.png"
 #define DUNGEON_ATLAS_1 "assets/worldAtlas/dungeonAtlas_1.png"
@@ -55,6 +60,7 @@ struct TriggerData
     std::string msg = "Default msg.";
     int amount = 1;
     ItemType itemType = ItemType::DROP;
+    AnyFlag flag = std::monostate{};
 
     bool oneShot = false;
     bool isActive = true;
@@ -78,6 +84,7 @@ struct ObjectData
  */
 struct MapData
 {
+    std::string name = "testDungeon";
     std::string atlas = WORLD_ATLAS_1;
 
     int tileSize  = 16;
@@ -99,10 +106,12 @@ class LevelManager
     public:
         static void getTestMap(MapData &level)
         {
+            level.name = W01;
             level.atlas = WORLD_ATLAS_1;
 
             level.mapWidth = 30;
             level.mapHeight = 20;
+            level.tileSize = 16;
 
             level.worldMap = {
                 214,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,216,218,
@@ -131,7 +140,7 @@ class LevelManager
             level.objectMap = {
                 { SIGN_MOSSED, { 336, 128, 16, 16 }, true, { ITEM_HITBOX, TriggerEvent::MSG_SIGN_MOSS, TriggerType::INTERACTIVE, "", {}, "Cueva loka </up>\nNada más y nada menos.\nEres un </red>POBRE</>.", 0, DROP } },
                 { TRAP, { 240, 160, 16, 16 }, true, { DAMAGE_HITBOX, TriggerEvent::TAKE_DMG, TriggerType::ON_ENTER, "", {}, "Damaged 1!", 1 } },
-                { WARP_OPEN_CAVE_GND, { 320, 112, 16, 16 }, true, { WARP_HITBOX, TriggerEvent::CHANGE_MAP, TriggerType::ON_ENTER, "testDungeon", { 112, 272, PLAYER_SIZE, PLAYER_SIZE } } } // Warp
+                { WARP_OPEN_CAVE_GND, { 320, 112, 16, 16 }, true, { WARP_HITBOX, TriggerEvent::CHANGE_MAP, TriggerType::ON_ENTER, D01, { 112, 272, PLAYER_SIZE, PLAYER_SIZE } } } // Warp
             };
 
             level.decorationMap = {
@@ -206,10 +215,12 @@ class LevelManager
 
         static void getTestDungeonMap(MapData &level)
         {
+            level.name = D01;
             level.atlas = DUNGEON_ATLAS_1;
 
             level.mapWidth = 40;
             level.mapHeight = 20;
+            level.tileSize = 16;
 
             level.worldMap = {
                 66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,
@@ -236,8 +247,8 @@ class LevelManager
 
             // NPC, signs, locked doors...
             level.objectMap = {
-                { 158, { 112, 288, 16, 16 }, true, { WARP_HITBOX, TriggerEvent::CHANGE_MAP, TriggerType::ON_ENTER, "test", { 320, 112, PLAYER_SIZE, PLAYER_SIZE }, } }, // Warp
-                { D01_CHEST, { 112, 48, 16, 16 }, true, { ITEM_HITBOX, TriggerEvent::CHEST, TriggerType::INTERACTIVE, "", {}, "", 1, HEART_CONTAINER, true } } // CHEST
+                { 158, { 112, 288, 16, 16 }, true, { WARP_HITBOX, TriggerEvent::CHANGE_MAP, TriggerType::ON_ENTER, W01, { 320, 112, PLAYER_SIZE, PLAYER_SIZE }, } }, // Warp
+                { D01_CHEST, { 112, 48, 16, 16 }, true, { ITEM_HITBOX, TriggerEvent::CHEST, TriggerType::INTERACTIVE, "", {}, "", 1, HEART_CONTAINER, ChestFlag::D01_ENTRY, true } } // CHEST
             };
 
             level.decorationMap = {
