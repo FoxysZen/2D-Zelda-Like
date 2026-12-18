@@ -81,7 +81,7 @@ class GameLogic
         ~GameLogic();
 
         /**
-         * @brief Initializes the tilemap, player and the camera, aswell as the variables.
+         * @brief Initializes the tilemap, player and the camera, as well as the variables.
          */
         void init(int _scale, int _screenWidth, int _screenHeight, 
                   InputManager &_inputManager);
@@ -213,8 +213,8 @@ class GameLogic
         /**
          * @brief Creates a trigger from objectData.
          * 
-         * @param data The objectData with the trigger information.
-         * @param i    The position of the object in the vector.
+         * @param data     The objectData with the trigger information.
+         * @param i        The position of the object in the vector.
          * @return TriggerZone
          */
         TriggerZone createTriggerFromData(const ObjectData &data, size_t i);

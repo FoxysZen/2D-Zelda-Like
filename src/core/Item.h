@@ -87,6 +87,12 @@ class Item
          * @return AnyFlag.
          */
         AnyFlag getFlag() const;
+        /**
+         * @brief Gets the message for that item.
+         * 
+         * @return constant pointer to std::string.
+         */
+        const std::string *getMsg() const;
         
         /**
          * @brief Sets the visibility of the item.

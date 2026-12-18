@@ -466,7 +466,7 @@ void GameLogic::checkTriggerCollisions()
             {
                 spriteKeyItem = item.getSpritePos();
                 player.setState(PlayerStateMachine::ITEM_HOLD);
-                showMessage("</red>[GameLogic]</> test msg");
+                showMessage(*item.getMsg());
             }
             updateStats(item.getType());
             item.setPickable(false);

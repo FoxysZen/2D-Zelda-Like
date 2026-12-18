@@ -70,8 +70,9 @@ class RenderEngine
          * @param text The text to be written.
          * @param x    X coordinate of the text.
          * @param y    Y coordinate of the text.
+         * @param size 0 small, 1 medium.
          */
-        void drawText(const std::string &text, int x, int y);
+        void drawText(const std::string &text, int x, int y, int size);
 
     private:
         /**

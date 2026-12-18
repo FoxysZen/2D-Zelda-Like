@@ -1,4 +1,5 @@
 #include "Item.h"
+#include "../graphics/Dialogues.h"
 
 Item::Item(SDL_Rect &_spritePos, SDL_Rect &_position, bool _pickable)
 {
@@ -76,6 +77,28 @@ ItemType Item::getType() const
 AnyFlag Item::getFlag() const
 {
     return flag;
+}
+
+const std::string *Item::getMsg() const
+{
+    switch (type)
+    {
+    case HEART_CONTAINER:
+        return &MSG_HEART_CONTAINER_EN;
+    case HEART:
+        return &MSG_HEART_EN;
+    case RUPEE:
+        return &MSG_RUPEE_EN;
+    case SWORD:
+        return &MSG_SWORD_EN;
+    case JAM:
+        return &MSG_JAM_EN;
+    case DROP:
+        return &MSG_UNK_EN;
+      break;
+    }
+
+    return &MSG_UNK_EN;
 }
 
 void Item::setPickable(bool _pickable)

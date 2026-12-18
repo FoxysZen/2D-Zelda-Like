@@ -428,8 +428,7 @@ void RenderEngine::render(GameLogic *game)
             &tilePos
         );
         
-        //drawText("Testeando </blue>Texto Épico</>,\nademás de las cosas\nguays como </yellow></chest></> y 25</red></sword></>.", 28 * scale, 109 * scale);
-        drawText(game->getCurrentText(), 28 * scale, 109 * scale);
+        drawText(game->getCurrentText(), 28 * scale, 109 * scale, 0);
     }
 
     if (player->getState() == PlayerStateMachine::ITEM_HOLD)
@@ -655,7 +654,7 @@ std::vector<std::string> RenderEngine::parseText(const std::string &s) const
     return tokens;
 }
 
-void RenderEngine::drawText(const std::string &text, int x, int y)
+void RenderEngine::drawText(const std::string &text, int x, int y, int size)
 {
     static const std::unordered_map<std::string, SDL_Color> colorTags = {
         {"</red>",    {239,  63,  84, 255}},
@@ -673,16 +672,24 @@ void RenderEngine::drawText(const std::string &text, int x, int y)
     int cursorX = x;
     int cursorY = y;
 
-    const int glyphSize = 8 * scale;
-    const int letterSpacing = 0 * scale;
-    const int lineSpacing = 2 * scale;
+    int glyphSizeW = 8 * scale;
+    int glyphSizeH = 8 * scale;
+    int letterSpacing = 0 * scale;
+    int lineSpacing = 2 * scale;
+
+    if (size == 0)
+    {
+        glyphSizeW = 6 * scale;
+        letterSpacing = 1 * scale;
+        lineSpacing = 3 * scale;
+    }
 
     for (const auto &token : tokens)
     {
         if (token == "\n")
         {
             cursorX = x;
-            cursorY += glyphSize + lineSpacing;
+            cursorY += glyphSizeH + lineSpacing;
             continue;
         }
 
@@ -695,14 +702,14 @@ void RenderEngine::drawText(const std::string &text, int x, int y)
 
         if (token == " ")
         {
-            cursorX += glyphSize + letterSpacing;
+            cursorX += glyphSizeW;
             continue;
         }
 
-        SDL_Texture *tex = font.getTex(token);
+        SDL_Texture *tex = font.getTex(token, size);
         if (!tex)
         {
-            tex = font.getTex("?");
+            tex = font.getTex("?", size);
         }
 
         SDL_SetTextureColorMod(
@@ -712,9 +719,9 @@ void RenderEngine::drawText(const std::string &text, int x, int y)
             currentColor.b
         );
 
-        SDL_Rect dstRect = { cursorX, cursorY, glyphSize, glyphSize };
+        SDL_Rect dstRect = { cursorX, cursorY, glyphSizeW, glyphSizeH };
         SDL_RenderCopy(renderer, tex, nullptr, &dstRect);
 
-        cursorX += glyphSize + letterSpacing;
+        cursorX += glyphSizeW + letterSpacing;
     }
 }
