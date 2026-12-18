@@ -6,6 +6,7 @@
 #include "../core/SaveManager.h"
 #include <string>
 #include "../core/Trigger.h"
+#include <variant>
 #include <vector>
 
 #define W01 "test"
@@ -75,6 +76,7 @@ struct ObjectData
     SDL_Rect position { 0, 0, 0, 0 };
 
     bool enabled = true;
+    bool isItem = false;
 
     TriggerData trigger = {};
 };
@@ -138,9 +140,9 @@ class LevelManager
 
             // NPC, signs, locked doors...
             level.objectMap = {
-                { SIGN_MOSSED, { 336, 128, 16, 16 }, true, { ITEM_HITBOX, TriggerEvent::MSG_SIGN_MOSS, TriggerType::INTERACTIVE, "", {}, "Cueva loka </up>\nNada más y nada menos.\nEres un </red>POBRE</>.", 0, DROP } },
-                { TRAP, { 240, 160, 16, 16 }, true, { DAMAGE_HITBOX, TriggerEvent::TAKE_DMG, TriggerType::ON_ENTER, "", {}, "Damaged 1!", 1 } },
-                { WARP_OPEN_CAVE_GND, { 320, 112, 16, 16 }, true, { WARP_HITBOX, TriggerEvent::CHANGE_MAP, TriggerType::ON_ENTER, D01, { 112, 272, PLAYER_SIZE, PLAYER_SIZE } } } // Warp
+                { SIGN_MOSSED, { 336, 128, 16, 16 }, true, false, { ITEM_HITBOX, TriggerEvent::MSG_SIGN_MOSS, TriggerType::INTERACTIVE, "", {}, "Cueva loka </up>\nNada más y nada menos.\nEres un </red>POBRE</>.", 0, DROP } },
+                { TRAP, { 240, 160, 16, 16 }, true, false, { DAMAGE_HITBOX, TriggerEvent::TAKE_DMG, TriggerType::ON_ENTER, "", {}, "Damaged 1!", 1 } },
+                { WARP_OPEN_CAVE_GND, { 320, 112, 16, 16 }, true, false, { WARP_HITBOX, TriggerEvent::CHANGE_MAP, TriggerType::ON_ENTER, D01, { 112, 272, PLAYER_SIZE, PLAYER_SIZE } } } // Warp
             };
 
             level.decorationMap = {
@@ -247,8 +249,12 @@ class LevelManager
 
             // NPC, signs, locked doors...
             level.objectMap = {
-                { 158, { 112, 288, 16, 16 }, true, { WARP_HITBOX, TriggerEvent::CHANGE_MAP, TriggerType::ON_ENTER, W01, { 320, 112, PLAYER_SIZE, PLAYER_SIZE }, } }, // Warp
-                { D01_CHEST, { 112, 48, 16, 16 }, true, { ITEM_HITBOX, TriggerEvent::CHEST, TriggerType::INTERACTIVE, "", {}, "", 1, HEART_CONTAINER, ChestFlag::D01_ENTRY, true } } // CHEST
+                { 158, { 112, 288, 16, 16 }, true, false, { WARP_HITBOX, TriggerEvent::CHANGE_MAP, TriggerType::ON_ENTER, W01, { 320, 112, PLAYER_SIZE, PLAYER_SIZE }, } }, // Warp
+                { D01_CHEST, { 112, 48, 16, 16 }, true, false, { ITEM_HITBOX, TriggerEvent::CHEST, TriggerType::INTERACTIVE, "", {}, "", 1, HEART_CONTAINER, ChestFlag::D01_ENTRY, true } }, // CHEST
+                { 0, { 272, 75, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, HEART, std::monostate {}, true }}, // ITEM
+                { 0, { 272, 85, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, HEART_CONTAINER, std::monostate {}, true }}, // ITEM
+                { 0, { 282, 75, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE, std::monostate {}, true }}, // ITEM
+                { 0, { 282, 85, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, HEART, std::monostate {}, true }} // ITEM
             };
 
             level.decorationMap = {

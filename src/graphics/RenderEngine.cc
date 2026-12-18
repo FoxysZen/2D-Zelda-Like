@@ -207,6 +207,36 @@ void RenderEngine::render(GameLogic *game)
         SDL_RenderCopy(renderer, atlases[mapAtlas], &tileTexture, &tilePos);
     }
 
+    // Permanent Items
+    const std::array<Item, 16> *permItemPool = game->getPermItemPool();
+    for (const Item &item : *permItemPool)
+    {
+        if (!item.isPickable()) continue;
+
+        SDL_Rect tileTexture = item.getSpritePos();
+        
+        const SDL_Rect *position = item.getPosition();
+        int offset = item.getOffset();
+        SDL_Rect tilePos = {
+            (position->x - viewPort.x) * scale,
+            (position->y + offset - viewPort.y) * scale,
+            position->w * scale,
+            position->h * scale
+        };
+        SDL_Rect shadowPos = {
+            (position->x - viewPort.x) * scale,
+            (position->y - viewPort.y) * scale,
+            position->w * scale,
+            position->h * scale
+        };
+
+        const SDL_Rect *shadow =
+            (item.isBigShadow()) ? &BIG_SHADOW : &SMALL_SHADOW;
+        
+        SDL_RenderCopy(renderer, atlases[ITEM_ATLAS], shadow, &shadowPos);
+        SDL_RenderCopy(renderer, atlases[ITEM_ATLAS], &tileTexture, &tilePos);
+    }
+
     // Temporal Items
     const std::array<Item, 256> *itemPool = game->getItemPool();
     for (const Item &item : *itemPool)
@@ -394,6 +424,25 @@ void RenderEngine::render(GameLogic *game)
             };
 
             drawHitbox(triggerHitbox, *game->getCamera(), color);
+        }
+
+        // Permanent Items
+        const std::array<Item, 16> *pItemPool = game->getPermItemPool();
+        for (const Item &item : *pItemPool)
+        {
+            if (!item.isPickable()) continue;
+
+            const SDL_Rect *itemPos = item.getPosition();
+            const SDL_Rect *itemCol = item.getCollider();
+            SDL_Rect itemWorldPos = {
+                itemPos->x + itemCol->x,
+                itemPos->y + itemCol->y,
+                itemCol->w,
+                itemCol->h
+            };
+
+            SDL_Color color = { 255, 255, 0, 255 };
+            drawHitbox(itemWorldPos, *game->getCamera(), color);
         }
 
         // Temporal Items

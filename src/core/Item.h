@@ -95,12 +95,6 @@ class Item
         const std::string *getMsg() const;
         
         /**
-         * @brief Sets the visibility of the item.
-         * 
-         * @param _visible The state of the new visibility.
-         */
-        void setVisibility(bool _visible);
-        /**
          * @brief Sets the pickability of the item.
          * 
          * @param _pickable The state of the new pickability.

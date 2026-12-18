@@ -143,11 +143,17 @@ class GameLogic
          */
         const std::string getDialogueBoxName() const;
         /**
-         * @brief Gets the temporal Item Pool.
+         * @brief Gets the temporal Items Pool.
          * 
          * @return constant pointer to std::array<Item, 256>.
          */
         const std::array<Item, 256> *getItemPool() const;
+        /**
+         * @brief Gets the permanent Items Pool.
+         * 
+         * @return constant pointer to std::array<Item, 16>.
+         */
+        const std::array<Item, 16> *getPermItemPool() const;
         /**
          * @brief Gets the Key Item Sprite Position.
          * 
@@ -256,6 +262,16 @@ class GameLogic
          */
         void addTemporalItem(ItemType type, const SDL_Rect &pos, 
                              SourceItem src, AnyFlag flag);
+        /**
+         * @brief Adds a permanent item in the permanentItemPool.
+         * 
+         * @param type The type of the item.
+         * @param pos  The world position of the item.
+         * @param src  The SourceItem of the item.
+         * @param flag The flag of the item.
+         */
+        void addPermanentItem(ItemType type, const SDL_Rect &pos, 
+                             SourceItem src, AnyFlag flag);
 
         /**
          * @brief Action that prints a msg in the textBox.
@@ -320,6 +336,7 @@ class GameLogic
         std::array<Item, 16> permanentItemPool;
         std::array<Item, 256> itemPool;
         uint8_t itemPoolIdx = 0;
+        uint8_t permanentItemPoolIdx = 0;
 
         // Trigger tiles
         static constexpr uint16_t BUSH_TILE = 10;

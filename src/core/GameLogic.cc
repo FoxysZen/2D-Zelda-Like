@@ -44,29 +44,6 @@ void GameLogic::init(int _scale, int _screenWidth, int _screenHeight,
         currentMap->mapWidth * currentMap->tileSize,
         currentMap->mapHeight * currentMap->tileSize
     );
-
-    // Test items
-    if (!saveData.objects.test(castFlag(ObjectFlag::HC_01)))
-    {
-        itemPool[0].spawn(
-            ItemType::HEART_CONTAINER,
-            { 128, 128, 16, 16 },
-            GROUND_ITEM,
-            ObjectFlag::HC_01
-        );
-    }
-    itemPool[1].spawn(
-        ItemType::HEART,
-        { 128, 160, 16, 16 },
-        GROUND_ITEM,
-        ObjectFlag::HC_02
-    );
-    itemPool[2].spawn(
-        ItemType::RUPEE,
-        { 160, 128, 16, 16 },
-        GROUND_ITEM,
-        std::monostate{}
-    );
 }
 
 void GameLogic::update(const float &_deltaTime)
@@ -76,6 +53,10 @@ void GameLogic::update(const float &_deltaTime)
     if (mapChanged)
     {
         mapChanged = false;
+        // Clear items
+        for (auto &item : permanentItemPool) item.setPickable(false);
+        for (auto &item : itemPool) item.setPickable(false);
+
         player.setPosition(nextSpawnPos);
         camera.centerCamera(nextSpawnPos.x, nextSpawnPos.y);
 
@@ -141,6 +122,14 @@ void GameLogic::updateAnimations()
         player.updateSprite();
     }
 
+    // Permanent Items
+    for (Item &item : permanentItemPool)
+    {
+        if(!item.isPickable()) continue;
+        item.updateItem(deltaTime);
+    }
+
+    // Temporal Items
     for (Item &item : itemPool)
     {
         if(!item.isPickable()) continue;
@@ -173,8 +162,19 @@ void GameLogic::loadLevel(const std::string &levelName)
 
     for (size_t i = 0; i < objMapSize; ++i)
     {
-        bool test = false;
         const AnyFlag &flag = map->objectMap[i].trigger.flag;
+        if (map->objectMap[i].isItem)
+        {
+            addPermanentItem(
+                map->objectMap[i].trigger.itemType,
+                map->objectMap[i].position,
+                SourceItem::GROUND_ITEM,
+                flag
+            );
+            continue;
+        }
+
+        bool test = false;
         if (auto *f = std::get_if<ChestFlag>(&flag))
         {
             test = saveData.chests.test(castFlag(*f));
@@ -255,6 +255,11 @@ const std::string GameLogic::getDialogueBoxName() const
 const std::array<Item, 256> *GameLogic::getItemPool() const
 {
     return &itemPool;
+}
+
+const std::array<Item, 16> *GameLogic::getPermItemPool() const
+{
+    return &permanentItemPool;
 }
 
 const SDL_Rect *GameLogic::getKeySpritePos() const
@@ -442,6 +447,38 @@ void GameLogic::checkTriggerCollisions()
                 {
                     return;
                 }
+            }
+        }
+    }
+
+    // Check permanent items
+    for (Item &item : permanentItemPool)
+    {
+        if (!item.isPickable()) continue;
+
+        const SDL_Rect *itemPos = item.getPosition();
+        const SDL_Rect *itemCol = item.getCollider();
+        SDL_Rect itemWorldCol = {
+            itemCol->x + itemPos->x,
+            itemCol->y + itemPos->y,
+            itemCol->w,
+            itemCol->h
+        };
+
+        if (SDL_HasIntersection(&playerWorldHitbox, &itemWorldCol))
+        {
+            if (item.isKeyItem())
+            {
+                spriteKeyItem = item.getSpritePos();
+                player.setState(PlayerStateMachine::ITEM_HOLD);
+                showMessage(*item.getMsg());
+            }
+            updateStats(item.getType());
+            item.setPickable(false);
+            AnyFlag flag = item.getFlag();
+            if (auto *f = std::get_if<ObjectFlag>(&flag))
+            {
+                saveData.objects.set(castFlag(*f));
             }
         }
     }
@@ -760,6 +797,36 @@ void GameLogic::addTemporalItem(ItemType type, const SDL_Rect &pos,
 
     itemPool[itemPoolIdx].spawn(itemType, pos, src, flag);
     itemPool[itemPoolIdx++].setCollision(&col);
+}
+
+void GameLogic::addPermanentItem(ItemType type, const SDL_Rect &pos,
+                                 SourceItem src, AnyFlag flag)
+{
+    SDL_Rect col = { -4, -4, 24, 24 };
+    ItemType itemType = type;
+    if (type == ItemType::DROP)
+    {
+        if (player.getHealth() < player.getMaxHealth())
+        {
+            itemType = ItemType::HEART;
+        }
+        else itemType = ItemType::RUPEE;
+    }
+
+    for (Item &item : permanentItemPool)
+    {
+        if (!item.isPickable())
+        {
+            item.spawn(itemType, pos, src, flag);
+            item.setCollision(&col);
+            return;
+        }
+    }
+
+    permanentItemPool[permanentItemPoolIdx].spawn(itemType, pos, src, flag);
+    permanentItemPool[permanentItemPoolIdx++].setCollision(&col);
+
+    if (permanentItemPoolIdx >= 16) permanentItemPoolIdx = 0;
 }
 
 void GameLogic::updateSavedData()
