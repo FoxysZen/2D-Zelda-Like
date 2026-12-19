@@ -1,5 +1,6 @@
 #include "Player.h"
 #include "SaveManager.h"
+#include <cmath>
 
 Player::Player() {}
 
@@ -29,9 +30,11 @@ int Player::init(const SDL_Rect &_pos, const SDL_Rect &_col,
 
 void Player::move(float dirX, float dirY, float deltaTime)
 {
+    if (state == PlayerStateMachine::KNOCK_BACK) return;
+
     if (dirX != 0.0f || dirY != 0.0f)
     {
-        if (state != PlayerStateMachine::SWIMMING)
+        if (state != PlayerStateMachine::SWIM)
         {
             setState(PlayerStateMachine::WALKING);;
         }
@@ -60,6 +63,34 @@ void Player::move(float dirX, float dirY, float deltaTime)
         position.y = static_cast<int>(std::round(rawPosY));
     }
 }
+
+void Player::knockBack(int _dmgPosX, int _dmgPosY)
+{
+    if (state == PlayerStateMachine::KNOCK_BACK ||
+        state == PlayerStateMachine::DEFEATED)
+    {
+        return;
+    }
+
+    knockDirX = static_cast<float>(position.x - _dmgPosX);
+    knockDirY = static_cast<float>(position.y - _dmgPosY);
+
+    float length = std::sqrt(knockDirX * knockDirX + knockDirY * knockDirY);
+    if (length > 0.0001f)
+    {
+        knockDirX /= length;
+        knockDirY /= length;
+    }
+    else
+    {
+        knockDirX = 0.0f;
+        knockDirY = 1.0f;
+    }
+
+    knockBackTimer = knockBackDuration;
+    setState(PlayerStateMachine::KNOCK_BACK);
+}
+
 
 void Player::updateSprite()
 {
@@ -100,11 +131,38 @@ void Player::updateSprite()
     {
         maxFrames = ATTACK_FRAMES;
     }
+    else if (state == PlayerStateMachine::KNOCK_BACK)
+    {
+        maxFrames = KNOCK_BACK_FRAMES;
+    }
 
     if (animationFrame >= maxFrames)
     {
         animationFrame = 0;
-        state = PlayerStateMachine::IDLE;
+        if (state != PlayerStateMachine::KNOCK_BACK)
+        {
+            state = PlayerStateMachine::IDLE;
+        }
+    }
+}
+
+void Player::update(float deltaTime)
+{
+    if (state == PlayerStateMachine::KNOCK_BACK)
+    {
+        knockBackTimer -= deltaTime;
+
+        rawPosX += knockDirX * knockBackSpeed * deltaTime;
+        rawPosY += knockDirY * knockBackSpeed * deltaTime;
+
+        position.x = static_cast<int>(std::round(rawPosX));
+        position.y = static_cast<int>(std::round(rawPosY));
+
+        if (knockBackTimer <= 0.0f)
+        {
+            knockBackTimer = 0.0f;
+            setState(PlayerStateMachine::IDLE);
+        }
     }
 }
 
@@ -146,7 +204,8 @@ const SDL_Rect Player::getSpritePos() const
         pos = PLAYER_IDLE;
         frames = IDLE_FRAMES;
     }
-    else if (state == PlayerStateMachine::DEFEATED)
+    else if (state == PlayerStateMachine::DEFEATED ||
+             state == PlayerStateMachine::KNOCK_BACK)
     {
         pos = PLAYER_DEFEAT;
         frames = DEFEAT_FRAMES;
@@ -320,6 +379,11 @@ void Player::setState(PlayerStateMachine newState)
 {
     if (state != newState)
     {
+        if (state == PlayerStateMachine::KNOCK_BACK && knockBackTimer > 0.0f &&
+            newState != PlayerStateMachine::DEFEATED)
+        {
+            return;
+        }
         // No state change while attacking (Except death).
         if (isAttacking() && newState != PlayerStateMachine::DEFEATED)
         {

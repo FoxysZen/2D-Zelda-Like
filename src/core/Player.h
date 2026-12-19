@@ -27,7 +27,8 @@ enum PlayerStateMachine
     ATTACKING,
     ITEM_HOLD,
     SWIM,
-    SWIMMING
+    SWIMMING,
+    KNOCK_BACK
 };
 
 // Forward declaration
@@ -56,15 +57,28 @@ class Player
         /**
          * @brief Moves the player in a certain direction.
          * 
-         * @param dirX Horizontal amount.
-         * @param dirY Vertical amount.
+         * @param dirX      Horizontal amount.
+         * @param dirY      Vertical amount.
          * @param deltaTime Time between frames.
          */
         void move(float dirX, float dirY, float deltaTime);
         /**
+         * @brief Applies knock back to the player.
+         * 
+         * @param _dmgPosX X position of the source of the knock back.
+         * @param _dmgPosY Y position of the source of the knock back.
+         */
+        void knockBack(int _dmgPosX, int _dmgPosY);
+        /**
          * @brief Updates the sprite of the animation.
          */
         void updateSprite();
+        /**
+         * @brief Updates logic of the player.
+         *
+         * @param deltaTime Time between frames.
+         */
+        void update(float deltaTime);
 
         /**
          * @brief Returns if the player is attacking.
@@ -222,6 +236,13 @@ class Player
         float subX = 0.0f, subY = 0.0f;
         float speed = 90.0f; // px/s
         float slowDown = 0.75f;
+
+        // Knock Back
+        float knockDirX = 0.0f;
+        float knockDirY = 0.0f;
+        float knockBackTimer = 0.0f;
+        float knockBackDuration = 0.25f; // 2 frames of 0.125s
+        float knockBackSpeed = 100.0f;
         
         // Attack
         int attackReach = 16;
@@ -270,4 +291,5 @@ class Player
         const uint8_t DEFEAT_FRAMES = 6;
         const uint8_t ATTACK_FRAMES = 4;
         const uint8_t ITEM_HOLD_FRAMES = 3;
+        const uint8_t KNOCK_BACK_FRAMES = 2;
 };

@@ -176,7 +176,7 @@ void RenderEngine::render(GameLogic *game)
     const std::vector<TriggerZone> *objectMap = game->getObjectMap();
     for (const auto &data : *objectMap)
     {
-        if (!data.isEnabled()) continue;
+        if (!data.isEnabled() || data.getTileId() == 0) continue;
         
         uint16_t tileId = data.getTileId();
         if (tileId == bush_TILE || tileId == cutBush_TILE) continue;

@@ -74,6 +74,8 @@ void GameLogic::update(const float &_deltaTime)
 
     camera.update(*player.getPosition());
 
+    player.update(deltaTime);
+
     updateAnimations();
 
     if (checkKeyPressed("debug"))
@@ -295,47 +297,50 @@ void GameLogic::handlePlayerMovement(float dirX, float dirY)
         return;
     }
 
-    // Normalize
-    if (dirX != 0.0f && dirY != 0.0f)
+    if (player.getState() != PlayerStateMachine::KNOCK_BACK)
     {
-        dirX *= 0.7071f;
-        dirY *= 0.7071f;
-    }
+        // Normalize
+        if (dirX != 0.0f && dirY != 0.0f)
+        {
+            dirX *= 0.7071f;
+            dirY *= 0.7071f;
+        }
 
-    if (dirX == 0.0f && dirY == 0.0f)
-    {
-        player.move(0.0f, 0.0f, deltaTime);
-        player.setState(PlayerStateMachine::IDLE);
-        return;
-    }
+        if (dirX == 0.0f && dirY == 0.0f)
+        {
+            player.move(0.0f, 0.0f, deltaTime);
+            player.setState(PlayerStateMachine::IDLE);
+            return;
+        }
 
-    if (player.isAttacking())
-    {
-        player.move(0.0f, 0.0f, deltaTime);
-        return;
-    }
+        if (player.isAttacking())
+        {
+            player.move(0.0f, 0.0f, deltaTime);
+            return;
+        }
 
-    player.setState(PlayerStateMachine::WALKING);
+        player.setState(PlayerStateMachine::WALKING);
 
-    if (dirX > 0.0f)
-    {
-        player.setDirection(Direction::RIGHT);
-    }
-    else if (dirX < 0.0f)
-    {
-        player.setDirection(Direction::LEFT);
-    }
-    else if (dirY > 0.0f)
-    {
-        player.setDirection(Direction::FRONT);
-    }
-    else if (dirY < 0.0f)
-    {
-        player.setDirection(Direction::BACK);
-    }
+        if (dirX > 0.0f)
+        {
+            player.setDirection(Direction::RIGHT);
+        }
+        else if (dirX < 0.0f)
+        {
+            player.setDirection(Direction::LEFT);
+        }
+        else if (dirY > 0.0f)
+        {
+            player.setDirection(Direction::FRONT);
+        }
+        else if (dirY < 0.0f)
+        {
+            player.setDirection(Direction::BACK);
+        }
 
-    player.move(dirX, dirY, deltaTime);
-
+        player.move(dirX, dirY, deltaTime);
+    }
+    
     const SDL_Rect *colliderOffset = player.getCollision();
     const SDL_Rect *playerPos = player.getPosition();
 
@@ -440,7 +445,7 @@ void GameLogic::checkTriggerCollisions()
                 if (checkedTriggers.insert(trigger).second) 
                 {
                     trigger->checkCollisions(playerWorldHitbox, actionPressed, 
-                                            false);
+                                             false);
                 }
 
                 if (mapChanged) // Avoid searching in empty data structures
@@ -638,6 +643,10 @@ TriggerZone GameLogic::createTriggerFromData(const ObjectData &data, size_t i)
             action = [this, data](TriggerZone*) {
                 this->player.takeDamage(data.trigger.amount);
                 showConsoleMessage(data.trigger.msg);
+                this->player.knockBack(
+                    data.position.x,
+                    data.position.y
+                );
             };
             break;
         case TriggerEvent::HEAL:
