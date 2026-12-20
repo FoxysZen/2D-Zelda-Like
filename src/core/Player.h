@@ -1,35 +1,10 @@
 #pragma once
 #include <SDL2/SDL_rect.h>
 #include <cstdint>
+#include "../GlobalEnums.h"
 #include <string>
 #include <utility>
 #include <vector>
-
-/**
- * @brief Indicates the direction the player is looking at.
- */
-enum Direction
-{
-    FRONT,
-    LEFT,
-    RIGHT,
-    BACK
-};
-
-/**
- * @brief Indicates the state of the player in the frame.
- */
-enum PlayerStateMachine
-{
-    IDLE,
-    WALKING,
-    DEFEATED,
-    ATTACKING,
-    ITEM_HOLD,
-    SWIM,
-    SWIMMING,
-    KNOCK_BACK
-};
 
 // Forward declaration
 struct SaveData;
@@ -83,7 +58,7 @@ class Player
         /**
          * @brief Returns if the player is attacking.
          * 
-         * @return true if PlayerStateMachine::ATTACKING.
+         * @return true if StateMachine::ATTACKING.
          */
         bool isAttacking() const;
 
@@ -144,9 +119,9 @@ class Player
         /**
          * @brief Returns the current state of the player.
          * 
-         * @return PlayerStateMachine The state.
+         * @return StateMachine The state.
          */
-        PlayerStateMachine getState() const;
+        StateMachine getState() const;
         /**
          * @brief Gets the current Health of the player
          * 
@@ -183,7 +158,7 @@ class Player
          * 
          * @param newDir The new State of the player.
          */
-        void setState(PlayerStateMachine newState);
+        void setState(StateMachine newState);
         /**
          * @brief Sets the Direction of the player
          * 
@@ -277,7 +252,7 @@ class Player
         // Not const so so that the appearance can be changed in-game.
         std::string currentAtlas = "assets/characters/playerAtlas.png";
 
-        PlayerStateMachine state = IDLE;
+        StateMachine state = IDLE;
         Direction direction = FRONT;
 
         const SDL_Rect PLAYER_IDLE = { 0, 16, SPRITE_SIZE, SPRITE_SIZE };

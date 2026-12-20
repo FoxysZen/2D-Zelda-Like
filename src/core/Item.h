@@ -5,6 +5,7 @@
 #include <string>
 
 #define ITEM_ATLAS "assets/itemAtlas.png"
+#define SLIME_ATLAS "assets/characters/slimeAtlas.png"
 
 /**
  * @brief Identifies the type of item.

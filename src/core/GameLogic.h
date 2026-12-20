@@ -4,6 +4,7 @@
 #include <functional>
 #include "../input/InputManager.h"
 #include <iostream>
+#include "Enemy.h"
 #include "Item.h"
 #include "PhysicsSystem.h"
 #include "Player.h"
@@ -155,6 +156,12 @@ class GameLogic
          */
         const std::array<Item, 16> *getPermItemPool() const;
         /**
+         * @brief Gets the Enemy Pool.
+         * 
+         * @return constant pointer to std::array<Enemy, 16>.
+         */
+        const std::array<Enemy, 32> *getEnemyPool() const;
+        /**
          * @brief Gets the Key Item Sprite Position.
          * 
          * @return constant pointer to  SDL_Rect.
@@ -272,6 +279,14 @@ class GameLogic
          */
         void addPermanentItem(ItemType type, const SDL_Rect &pos, 
                              SourceItem src, AnyFlag flag);
+        /**
+         * @brief Adds an enemy in the enemyPool.
+         * 
+         * @param type The type of the enemy.
+         * @param pos  The world position of the enemy.
+         * @param flag The flag of the enemy.
+         */
+        void addEnemy(EnemyType type, const SDL_Rect &pos, AnyFlag flag);
 
         /**
          * @brief Action that prints a msg in the textBox.
@@ -337,6 +352,10 @@ class GameLogic
         std::array<Item, 256> itemPool;
         uint8_t itemPoolIdx = 0;
         uint8_t permanentItemPoolIdx = 0;
+
+        // Enemies
+        std::array<Enemy, 32> enemyPool;
+        uint8_t enemyPoolIdx = 0;
 
         // Trigger tiles
         static constexpr uint16_t BUSH_TILE = 10;

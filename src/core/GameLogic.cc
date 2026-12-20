@@ -1,5 +1,7 @@
 #include "GameLogic.h"
+#include "Enemy.h"
 #include "GameFlags.h"
+#include "../GlobalEnums.h"
 #include "Item.h"
 #include "Player.h"
 #include "SaveManager.h"
@@ -44,6 +46,9 @@ void GameLogic::init(int _scale, int _screenWidth, int _screenHeight,
         currentMap->mapWidth * currentMap->tileSize,
         currentMap->mapHeight * currentMap->tileSize
     );
+
+    // Test enemy
+    enemyPool[0].spawn(EnemyType::SLIME, { 128, 128, 16, 16}, std::monostate{});
 }
 
 void GameLogic::update(const float &_deltaTime)
@@ -89,7 +94,7 @@ void GameLogic::update(const float &_deltaTime)
     if (checkKeyPressed("revive") && !isPlayerReading)
     {
         player.heal(100);
-        player.setState(PlayerStateMachine::IDLE);
+        player.setState(StateMachine::IDLE);
         std::cout << "[GameLogic] Player revived!\n";
     }
 
@@ -264,6 +269,11 @@ const std::array<Item, 16> *GameLogic::getPermItemPool() const
     return &permanentItemPool;
 }
 
+const std::array<Enemy, 32> *GameLogic::getEnemyPool() const
+{
+    return &enemyPool;
+}
+
 const SDL_Rect *GameLogic::getKeySpritePos() const
 {
     return &spriteKeyItem;
@@ -292,12 +302,12 @@ void GameLogic::setRunning(bool value)
 void GameLogic::handlePlayerMovement(float dirX, float dirY)
 {
     // No movement neither direction change while defeated
-    if (player.getState() == PlayerStateMachine::DEFEATED || isPlayerReading)
+    if (player.getState() == StateMachine::DEFEATED || isPlayerReading)
     {
         return;
     }
 
-    if (player.getState() != PlayerStateMachine::KNOCK_BACK)
+    if (player.getState() != StateMachine::KNOCK_BACK)
     {
         // Normalize
         if (dirX != 0.0f && dirY != 0.0f)
@@ -309,7 +319,7 @@ void GameLogic::handlePlayerMovement(float dirX, float dirY)
         if (dirX == 0.0f && dirY == 0.0f)
         {
             player.move(0.0f, 0.0f, deltaTime);
-            player.setState(PlayerStateMachine::IDLE);
+            player.setState(StateMachine::IDLE);
             return;
         }
 
@@ -319,7 +329,7 @@ void GameLogic::handlePlayerMovement(float dirX, float dirY)
             return;
         }
 
-        player.setState(PlayerStateMachine::WALKING);
+        player.setState(StateMachine::WALKING);
 
         if (dirX > 0.0f)
         {
@@ -427,7 +437,7 @@ void GameLogic::checkTriggerCollisions()
 
     bool actionPressed = checkKeyPressed("action");
     if (actionPressed && isPlayerReading &&
-        player.getState() == PlayerStateMachine::ITEM_HOLD)
+        player.getState() == StateMachine::ITEM_HOLD)
     {
         showMessage("");
     }
@@ -475,7 +485,7 @@ void GameLogic::checkTriggerCollisions()
             if (item.isKeyItem())
             {
                 spriteKeyItem = item.getSpritePos();
-                player.setState(PlayerStateMachine::ITEM_HOLD);
+                player.setState(StateMachine::ITEM_HOLD);
                 showMessage(*item.getMsg());
             }
             updateStats(item.getType());
@@ -507,7 +517,7 @@ void GameLogic::checkTriggerCollisions()
             if (item.isKeyItem())
             {
                 spriteKeyItem = item.getSpritePos();
-                player.setState(PlayerStateMachine::ITEM_HOLD);
+                player.setState(StateMachine::ITEM_HOLD);
                 showMessage(*item.getMsg());
             }
             updateStats(item.getType());
@@ -523,7 +533,7 @@ void GameLogic::checkTriggerCollisions()
     if (checkKeyPressed("attack") && !isPlayerReading &&
         saveData.objects.test(castFlag(ObjectFlag::HAS_SWORD)))
     {
-        player.setState(PlayerStateMachine::ATTACKING);
+        player.setState(StateMachine::ATTACKING);
     }
 
     if (player.isAttacking())
@@ -560,6 +570,30 @@ void GameLogic::checkTriggerCollisions()
                     }
                 }
             }
+        }
+    }
+
+    // Check enemies
+    for (Enemy &enemy : enemyPool)
+    {
+        if (!enemy.isActive()) continue;
+        
+        const SDL_Rect *enemyPos = enemy.getPosition();
+        const SDL_Rect *enemyCol = enemy.getCollider();
+        SDL_Rect enemyWorldCol = {
+            enemyCol->x + enemyPos->x,
+            enemyCol->y + enemyPos->y,
+            enemyCol->w,
+            enemyCol->h
+        };
+
+        if (SDL_HasIntersection(&playerWorldHitbox, &enemyWorldCol))
+        {
+            this->player.takeDamage(enemy.getAttackDmg());
+            this->player.knockBack(
+                enemy.getPosition()->x,
+                enemy.getPosition()->y
+            );
         }
     }
 }
@@ -836,6 +870,24 @@ void GameLogic::addPermanentItem(ItemType type, const SDL_Rect &pos,
     permanentItemPool[permanentItemPoolIdx++].setCollision(&col);
 
     if (permanentItemPoolIdx >= 16) permanentItemPoolIdx = 0;
+}
+
+void GameLogic::addEnemy(EnemyType type, const SDL_Rect &pos, AnyFlag flag)
+{
+    EnemyType enemyType = type;
+
+    for (Enemy &enemy : enemyPool)
+    {
+        if (!enemy.isAlive())
+        {
+            enemy.spawn(enemyType, pos, flag);
+            return;
+        }
+    }
+
+    enemyPool[enemyPoolIdx++].spawn(enemyType, pos, flag);
+
+    if (enemyPoolIdx >= 16) enemyPoolIdx = 0;
 }
 
 void GameLogic::updateSavedData()

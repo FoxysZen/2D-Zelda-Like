@@ -30,23 +30,23 @@ int Player::init(const SDL_Rect &_pos, const SDL_Rect &_col,
 
 void Player::move(float dirX, float dirY, float deltaTime)
 {
-    if (state == PlayerStateMachine::KNOCK_BACK) return;
+    if (state == StateMachine::KNOCK_BACK) return;
 
     if (dirX != 0.0f || dirY != 0.0f)
     {
-        if (state != PlayerStateMachine::SWIM)
+        if (state != StateMachine::SWIM)
         {
-            setState(PlayerStateMachine::WALKING);;
+            setState(StateMachine::WALKING);
         }
     }
     else
     {
-        setState(PlayerStateMachine::IDLE);
+        setState(StateMachine::IDLE);
         return;
     }
 
     float actualSpeed = speed;
-    if (state == PlayerStateMachine::SWIMMING)
+    if (state == StateMachine::SWIMMING)
     {
         actualSpeed *= slowDown;
     }
@@ -66,8 +66,8 @@ void Player::move(float dirX, float dirY, float deltaTime)
 
 void Player::knockBack(int _dmgPosX, int _dmgPosY)
 {
-    if (state == PlayerStateMachine::KNOCK_BACK ||
-        state == PlayerStateMachine::DEFEATED)
+    if (state == StateMachine::KNOCK_BACK ||
+        state == StateMachine::DEFEATED)
     {
         return;
     }
@@ -88,13 +88,13 @@ void Player::knockBack(int _dmgPosX, int _dmgPosY)
     }
 
     knockBackTimer = knockBackDuration;
-    setState(PlayerStateMachine::KNOCK_BACK);
+    setState(StateMachine::KNOCK_BACK);
 }
 
 
 void Player::updateSprite()
 {
-    if (state == PlayerStateMachine::DEFEATED)
+    if (state == StateMachine::DEFEATED)
     {
         if (animationFrame < DEFEAT_FRAMES - 1)
         {
@@ -102,7 +102,7 @@ void Player::updateSprite()
         }
         return; // Freeze on last frame
     }
-    else if (state == PlayerStateMachine::ITEM_HOLD)
+    else if (state == StateMachine::ITEM_HOLD)
     {
         if (animationFrame < ITEM_HOLD_FRAMES - 1)
         {
@@ -115,23 +115,23 @@ void Player::updateSprite()
 
     int maxFrames = 1;
     
-    if (state == PlayerStateMachine::WALKING)
+    if (state == StateMachine::WALKING)
     {
         maxFrames = WALK_FRAMES;
     }
-    else if (state == PlayerStateMachine::IDLE)
+    else if (state == StateMachine::IDLE)
     {
         maxFrames = IDLE_FRAMES;
     }
-    else if (state == PlayerStateMachine::DEFEATED)
+    else if (state == StateMachine::DEFEATED)
     {
         maxFrames = DEFEAT_FRAMES;
     }
-    else if (state == PlayerStateMachine::ATTACKING)
+    else if (state == StateMachine::ATTACKING)
     {
         maxFrames = ATTACK_FRAMES;
     }
-    else if (state == PlayerStateMachine::KNOCK_BACK)
+    else if (state == StateMachine::KNOCK_BACK)
     {
         maxFrames = KNOCK_BACK_FRAMES;
     }
@@ -139,16 +139,16 @@ void Player::updateSprite()
     if (animationFrame >= maxFrames)
     {
         animationFrame = 0;
-        if (state != PlayerStateMachine::KNOCK_BACK)
+        if (state != StateMachine::KNOCK_BACK)
         {
-            state = PlayerStateMachine::IDLE;
+            state = StateMachine::IDLE;
         }
     }
 }
 
 void Player::update(float deltaTime)
 {
-    if (state == PlayerStateMachine::KNOCK_BACK)
+    if (state == StateMachine::KNOCK_BACK)
     {
         knockBackTimer -= deltaTime;
 
@@ -161,7 +161,7 @@ void Player::update(float deltaTime)
         if (knockBackTimer <= 0.0f)
         {
             knockBackTimer = 0.0f;
-            setState(PlayerStateMachine::IDLE);
+            setState(StateMachine::IDLE);
         }
     }
 }
@@ -170,7 +170,7 @@ bool Player::isAttacking() const
 {
     bool attacking = false;
 
-    if (state == PlayerStateMachine::ATTACKING &&
+    if (state == StateMachine::ATTACKING &&
         animationFrame < ATTACK_FRAMES - 1)
     {
         attacking = true;
@@ -194,28 +194,28 @@ const SDL_Rect Player::getSpritePos() const
     SDL_Rect pos = {0, 0, 0, 0};
     int frames = 1;
 
-    if (state == PlayerStateMachine::WALKING)
+    if (state == StateMachine::WALKING)
     {
         pos = PLAYER_WALK;
         frames = WALK_FRAMES;
     }
-    else if (state == PlayerStateMachine::IDLE)
+    else if (state == StateMachine::IDLE)
     {
         pos = PLAYER_IDLE;
         frames = IDLE_FRAMES;
     }
-    else if (state == PlayerStateMachine::DEFEATED ||
-             state == PlayerStateMachine::KNOCK_BACK)
+    else if (state == StateMachine::DEFEATED ||
+             state == StateMachine::KNOCK_BACK)
     {
         pos = PLAYER_DEFEAT;
         frames = DEFEAT_FRAMES;
     }
-    else if (state == PlayerStateMachine::ATTACKING)
+    else if (state == StateMachine::ATTACKING)
     {
         pos = PLAYER_ATTACK;
         frames = ATTACK_FRAMES;
     }
-    else if (state == PlayerStateMachine::ITEM_HOLD)
+    else if (state == StateMachine::ITEM_HOLD)
     {
         pos = PLAYER_ITEM_HOLD;
         frames = ITEM_HOLD_FRAMES;
@@ -330,7 +330,7 @@ Direction Player::getDirection() const
     return direction;
 }
 
-PlayerStateMachine Player::getState() const
+StateMachine Player::getState() const
 {
     return state;
 }
@@ -375,22 +375,22 @@ void Player::setPositionY(int _y)
     rawPosY = static_cast<float>(_y);
 }
 
-void Player::setState(PlayerStateMachine newState)
+void Player::setState(StateMachine newState)
 {
     if (state != newState)
     {
-        if (state == PlayerStateMachine::KNOCK_BACK && knockBackTimer > 0.0f &&
-            newState != PlayerStateMachine::DEFEATED)
+        if (state == StateMachine::KNOCK_BACK && knockBackTimer > 0.0f &&
+            newState != StateMachine::DEFEATED)
         {
             return;
         }
         // No state change while attacking (Except death).
-        if (isAttacking() && newState != PlayerStateMachine::DEFEATED)
+        if (isAttacking() && newState != StateMachine::DEFEATED)
         {
             return;
         }
 
-        if (state == PlayerStateMachine::DEFEATED && health <= 0)
+        if (state == StateMachine::DEFEATED && health <= 0)
         {
             return;
         }
@@ -410,7 +410,8 @@ void Player::takeDamage(int amount)
     health -= amount;
     if (health <= 0) // Defeated
     {
-        setState(PlayerStateMachine::DEFEATED);
+        health = 0;
+        setState(StateMachine::DEFEATED);
     }
 }
 void Player::heal(int amount)

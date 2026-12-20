@@ -61,6 +61,7 @@ int RenderEngine::init(const char *title, int width, int height, int _scale)
     loadTexture(SIGN_WOOD_BOX);
     loadTexture(SIGN_WOOD_MOSS_BOX);
     loadTexture(ITEM_ATLAS);
+    loadTexture(SLIME_ATLAS);
     loadTexture(UI_ATLAS);
 
     return 0;
@@ -268,6 +269,27 @@ void RenderEngine::render(GameLogic *game)
     }
 
     // Render Enemies
+    const auto &enemies = game->getEnemyPool();
+    for (const Enemy &enemy : *enemies)
+    {
+        if (!enemy.isActive()) continue;
+
+        const SDL_Rect *enemyPos = enemy.getPosition();
+        SDL_Rect enemyWorldPos = {
+            (enemyPos->x - viewPort.x) * scale,
+            (enemyPos->y - viewPort.y) * scale,
+            enemyPos->w * scale,
+            enemyPos->h * scale
+        };
+
+        //SDL_RenderCopy(renderer, atlases[SLIME_ATLAS], shadow, &shadowPos);
+        SDL_RenderCopy(
+            renderer,
+            atlases[SLIME_ATLAS],
+            enemy.getSpritePos(),
+            &enemyWorldPos
+        );
+    }
 
     // Renders the player
     const Player *player = game->getPlayer();
@@ -426,6 +448,24 @@ void RenderEngine::render(GameLogic *game)
             drawHitbox(triggerHitbox, *game->getCamera(), color);
         }
 
+        // Enemies
+        for (const Enemy &enemy : *enemies)
+        {
+            if (!enemy.isActive())continue;
+            
+            const SDL_Rect *enemyPos = enemy.getPosition();
+            const SDL_Rect *enemyCol = enemy.getCollider();
+            SDL_Rect enemyWorldPos = {
+                enemyPos->x + enemyCol->x,
+                enemyPos->y + enemyCol->y,
+                enemyCol->w,
+                enemyCol->h
+            };
+
+            SDL_Color color = { 255, 0, 0, 255 };
+            drawHitbox(enemyWorldPos, *game->getCamera(), color);
+        }
+
         // Permanent Items
         const std::array<Item, 16> *pItemPool = game->getPermItemPool();
         for (const Item &item : *pItemPool)
@@ -480,7 +520,7 @@ void RenderEngine::render(GameLogic *game)
         drawText(game->getCurrentText(), 28 * scale, 109 * scale, 0);
     }
 
-    if (player->getState() == PlayerStateMachine::ITEM_HOLD)
+    if (player->getState() == StateMachine::ITEM_HOLD)
     {
         SDL_Rect tilePos = playerPos;
         tilePos.y -= 16 * scale;
