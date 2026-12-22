@@ -62,7 +62,7 @@ class Enemy
          * 
          * @return const SDL_Rect with the current position of the sprite in the atlas.
          */
-        const SDL_Rect *getSpritePos() const;
+        const SDL_Rect getSpritePos() const;
         /**
          * @brief Gets the position.
          * 
@@ -74,7 +74,25 @@ class Enemy
          * 
          * @return constant pointer to SDL_Rect.
          */
-        const SDL_Rect *getCollider() const;
+        const SDL_Rect *getMapCollider() const;
+        /**
+         * @brief Gets the collider where the enemy can receive damage.
+         * 
+         * @return constant pointer to SDL_Rect.
+         */
+        const SDL_Rect *getHurtBox() const;
+        /**
+         * @brief Gets the collider where the enemy can hurt the player.
+         * 
+         * @return constant pointer to SDL_Rect.
+         */
+        const SDL_Rect *getHitBox() const;
+        /**
+         * @brief Gets the following radius of the enemy.
+         * 
+         * @return int.
+         */
+        int getFollowingRadius() const;
         /**
          * @brief Gets the Type of the enemy.
          * 
@@ -123,6 +141,12 @@ class Enemy
          * @return int amount of attack damage.
          */
         int getAttackDmg() const;
+        /**
+         * @brief Gets the current animation rate for the enemy.
+         * 
+         * @return float 
+         */
+        float getAnimationRate() const;
 
         /**
          * @brief Checks if the enemy is alive.
@@ -163,6 +187,19 @@ class Enemy
          */
         void heal(int amount);
 
+        /**
+         * @brief Sets the Position X of the enemy.
+         * 
+         * @param _x New x pos.
+         */
+        void setPositionX(int _x);
+        /**
+         * @brief Sets the Position Y of the enemy.
+         * 
+         * @param _x New Y pos.
+         */
+        void setPositionY(int _y);
+
     private:
         /**
          * @brief Sets the Default Stats for the type of enemy selected.
@@ -175,10 +212,18 @@ class Enemy
 
         // Logic
         SDL_Rect position = { 32, 32, SPRITE_SIZE, SPRITE_SIZE };
-        SDL_Rect collision = { 3, 10, 10, 5 };
+        SDL_Rect collision = { 3, 10, 10, 5 }; // Map collision
+        SDL_Rect hurtBox = { 1, 2, 14, 13 }; // Receive damage
+        SDL_Rect hitBox = { 4, 8, 8, 6 }; // Contact damage
+        int followingRadius = 48;
         float rawPosX = 32.0f, rawPosY = 32.0f;
         float subX = 0.0f, subY = 0.0f;
-        float speed = 90.0f; // px/s
+        float speed = 30.0f; // px/s
+        float movementTimer = 0.0f;
+        float idleTime = 1.5f;
+        float movingTime = 1.0f;
+        float wanderDirX = 0.0f;
+        float wanderDirY = 0.0f;
 
         bool active = false;
 
@@ -211,11 +256,11 @@ class Enemy
         std::string currentAtlas = "assets/characters/slimeAtlas.png";
         SDL_Rect spritePos = { 0, 0, 16, 16 };
 
-        SDL_Rect Enemy_GUARD = { 0, 16, SPRITE_SIZE, SPRITE_SIZE };
-        SDL_Rect Enemy_WALK = { 0, 32, SPRITE_SIZE, SPRITE_SIZE };
-        SDL_Rect Enemy_PRE_ATTACK = { 64, 0, SPRITE_SIZE, SPRITE_SIZE };
-        SDL_Rect Enemy_ATTACK = { 0, 64, SPRITE_SIZE, SPRITE_SIZE };
-        SDL_Rect Enemy_DEFEAT = { 0, 48, SPRITE_SIZE, SPRITE_SIZE };
+        SDL_Rect ENEMY_GUARD = { 0, 16, SPRITE_SIZE, SPRITE_SIZE };
+        SDL_Rect ENEMY_WALK = { 0, 16, SPRITE_SIZE, SPRITE_SIZE };
+        SDL_Rect ENEMY_PRE_ATTACK = { 64, 0, SPRITE_SIZE, SPRITE_SIZE };
+        SDL_Rect ENEMY_ATTACK = { 0, 64, SPRITE_SIZE, SPRITE_SIZE };
+        SDL_Rect ENEMY_DEFEAT = { 0, 48, SPRITE_SIZE, SPRITE_SIZE };
 
         uint8_t GUARD_FRAMES = 4;
         uint8_t WALK_FRAMES = 4;

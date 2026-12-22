@@ -275,6 +275,9 @@ void RenderEngine::render(GameLogic *game)
         if (!enemy.isActive()) continue;
 
         const SDL_Rect *enemyPos = enemy.getPosition();
+        const SDL_Rect enemySprite = enemy.getSpritePos();
+        const std::string *enemyAtlas = enemy.getAtlasName();
+        bool left = enemy.getDirection() == Direction::LEFT;
         SDL_Rect enemyWorldPos = {
             (enemyPos->x - viewPort.x) * scale,
             (enemyPos->y - viewPort.y) * scale,
@@ -282,12 +285,21 @@ void RenderEngine::render(GameLogic *game)
             enemyPos->h * scale
         };
 
+        SDL_RendererFlip flip = SDL_FLIP_NONE;
+        if (left)
+        {
+            flip = SDL_FLIP_HORIZONTAL;
+        }
+
         //SDL_RenderCopy(renderer, atlases[SLIME_ATLAS], shadow, &shadowPos);
-        SDL_RenderCopy(
+        SDL_RenderCopyEx(
             renderer,
-            atlases[SLIME_ATLAS],
-            enemy.getSpritePos(),
-            &enemyWorldPos
+            atlases[*enemyAtlas],
+            &enemySprite,
+            &enemyWorldPos,
+            0.0,
+            nullptr,
+            flip
         );
     }
 
@@ -454,7 +466,7 @@ void RenderEngine::render(GameLogic *game)
             if (!enemy.isActive())continue;
             
             const SDL_Rect *enemyPos = enemy.getPosition();
-            const SDL_Rect *enemyCol = enemy.getCollider();
+            const SDL_Rect *enemyCol = enemy.getHitBox();
             SDL_Rect enemyWorldPos = {
                 enemyPos->x + enemyCol->x,
                 enemyPos->y + enemyCol->y,

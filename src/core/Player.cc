@@ -67,7 +67,8 @@ void Player::move(float dirX, float dirY, float deltaTime)
 void Player::knockBack(int _dmgPosX, int _dmgPosY)
 {
     if (state == StateMachine::KNOCK_BACK ||
-        state == StateMachine::DEFEATED)
+        state == StateMachine::DEFEATED ||
+        invulnerable)
     {
         return;
     }
@@ -148,6 +149,12 @@ void Player::updateSprite()
 
 void Player::update(float deltaTime)
 {
+    invulnerabilityTimer -= deltaTime;
+    if (invulnerabilityTimer <= 0)
+    {
+        invulnerable = false;
+    }
+
     if (state == StateMachine::KNOCK_BACK)
     {
         knockBackTimer -= deltaTime;
@@ -345,6 +352,11 @@ int Player::getMaxHealth() const
     return maxHealth;
 }
 
+int Player::getAttackDmg() const
+{
+    return attackDamage;
+}
+
 void Player::setPosition(const SDL_Rect &newPos)
 {
     position = newPos;
@@ -405,8 +417,15 @@ void Player::setDirection(Direction newDir)
     direction = newDir;
 }
 
-void Player::takeDamage(int amount)
+void Player::takeDamage(int amount, bool getInvulnerable)
 {
+    if (invulnerable) return;
+
+    if (getInvulnerable)
+    {
+        invulnerable = true;
+        invulnerabilityTimer = 1.0f;
+    }
     health -= amount;
     if (health <= 0) // Defeated
     {

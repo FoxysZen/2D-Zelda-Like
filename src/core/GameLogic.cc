@@ -81,6 +81,8 @@ void GameLogic::update(const float &_deltaTime)
 
     player.update(deltaTime);
 
+    updateEnemies();
+    
     updateAnimations();
 
     if (checkKeyPressed("debug"))
@@ -111,10 +113,87 @@ void GameLogic::update(const float &_deltaTime)
     }
 }
 
+void GameLogic::updateEnemies()
+{
+    for (Enemy &enemy : enemyPool)
+    {
+        if (!enemy.isActive()) continue;
+
+        enemy.update(deltaTime);
+
+        const SDL_Rect *enemyPos = enemy.getPosition();
+        const SDL_Rect *playerPos = player.getPosition();
+
+        int dX = playerPos->x - enemyPos->x;
+        int dY = playerPos->y - enemyPos->y;
+
+        dX *= dX;
+        dY *= dY;
+
+        int radius = enemy.getFollowingRadius();
+        float dirX = 0.0f, dirY = 0.0f;
+        if (dX + dY <= radius * radius)
+        {
+            enemy.setState(StateMachine::FOLLOWING);
+            dirX = static_cast<float>(enemyPos->x - playerPos->x);
+            dirY = static_cast<float>(enemyPos->y - playerPos->y);
+
+            float length = std::sqrt(dirX * dirX + dirY * dirY);
+            if (length > 0.0001f)
+            {
+                dirX /= -length;
+                dirY /= -length;
+            }
+            else
+            {
+                dirX = 0.0f;
+                dirY = 1.0f;
+            }
+        }
+        else
+        {
+            if (enemy.getState() == StateMachine::FOLLOWING)
+            {
+                enemy.setState(StateMachine::IDLE);
+            }
+        }
+
+        enemy.move(dirX, dirY, deltaTime);
+
+        const SDL_Rect *colliderOffset = enemy.getMapCollider();
+
+        SDL_Rect colX = {
+            enemyPos->x + colliderOffset->x,
+            enemyPos->y + colliderOffset->y,
+            colliderOffset->w,
+            colliderOffset->h
+        };
+
+        if (physics.checkMapCollisions(colX, *tilemap.getCurrentMap(), Axis::X))
+        {
+            enemy.setPositionX(colX.x - colliderOffset->x);
+        }
+
+        enemyPos = enemy.getPosition();
+        SDL_Rect colY = {
+            enemyPos->x + colliderOffset->x,
+            enemyPos->y + colliderOffset->y,
+            colliderOffset->w,
+            colliderOffset->h
+        };
+
+        if (physics.checkMapCollisions(colY, *tilemap.getCurrentMap(), Axis::Y))
+        {
+            enemy.setPositionY(colY.y - colliderOffset->y);
+        }
+    }
+}
+
 void GameLogic::updateAnimations()
 {
     bgTimer += deltaTime;
     playerTimer += deltaTime;
+    enemyTimer += deltaTime;
 
     if (bgTimer >= bgRateAnimation)
     {
@@ -127,6 +206,17 @@ void GameLogic::updateAnimations()
     {
         playerTimer = 0.0f;
         player.updateSprite();
+    }
+
+    rate = enemyPool[0].getAnimationRate();
+    if (enemyTimer >= rate)
+    {
+        enemyTimer = 0.0f;
+        for (Enemy &enemy : enemyPool)
+        {
+            if (!enemy.isActive()) continue;
+            enemy.updateSprite();
+        }
     }
 
     // Permanent Items
@@ -331,21 +421,23 @@ void GameLogic::handlePlayerMovement(float dirX, float dirY)
 
         player.setState(StateMachine::WALKING);
 
-        if (dirX > 0.0f)
+        Direction currentDir = player.getDirection();
+
+        bool keepingDir = (currentDir == Direction::RIGHT && dirX > 0.0f) ||
+                          (currentDir == Direction::LEFT  && dirX < 0.0f) ||
+                          (currentDir == Direction::FRONT && dirY > 0.0f) ||
+                          (currentDir == Direction::BACK  && dirY < 0.0f);
+
+        if (!keepingDir)
         {
-            player.setDirection(Direction::RIGHT);
-        }
-        else if (dirX < 0.0f)
-        {
-            player.setDirection(Direction::LEFT);
-        }
-        else if (dirY > 0.0f)
-        {
-            player.setDirection(Direction::FRONT);
-        }
-        else if (dirY < 0.0f)
-        {
-            player.setDirection(Direction::BACK);
+            if (dirX > 0.0f)
+                player.setDirection(Direction::RIGHT);
+            else if (dirX < 0.0f)
+                player.setDirection(Direction::LEFT);
+            else if (dirY > 0.0f)
+                player.setDirection(Direction::FRONT);
+            else if (dirY < 0.0f)
+                player.setDirection(Direction::BACK);
         }
 
         player.move(dirX, dirY, deltaTime);
@@ -533,13 +625,16 @@ void GameLogic::checkTriggerCollisions()
     if (checkKeyPressed("attack") && !isPlayerReading &&
         saveData.objects.test(castFlag(ObjectFlag::HAS_SWORD)))
     {
-        player.setState(StateMachine::ATTACKING);
+        if (!player.isAttacking())
+        {
+            attackedEnemies.clear();
+            player.setState(StateMachine::ATTACKING);
+        }
     }
 
     if (player.isAttacking())
     {
-
-        const SDL_Rect swordHitbox = player.getSwordHitbox(); 
+        const SDL_Rect swordHitbox = player.getSwordHitbox();
 
         SDL_Rect swordWorldHitbox = {
             playerPos->x + swordHitbox.x,
@@ -571,15 +666,37 @@ void GameLogic::checkTriggerCollisions()
                 }
             }
         }
+
+        for (Enemy &enemy : enemyPool)
+        {
+            if (!enemy.isActive()) continue;
+
+            const SDL_Rect *enemyPos = enemy.getPosition();
+            const SDL_Rect *hurtBox  = enemy.getHurtBox();
+
+            SDL_Rect enemyWorldHurtBox = {
+                enemyPos->x + hurtBox->x,
+                enemyPos->y + hurtBox->y,
+                hurtBox->w,
+                hurtBox->h
+            };
+
+            if (SDL_HasIntersection(&enemyWorldHurtBox, &swordWorldHitbox) &&
+                attackedEnemies.insert(&enemy).second)
+            {
+                enemy.takeDamage(player.getAttackDmg());
+                enemy.knockBack(playerPos->x, playerPos->y);
+            }
+        }
     }
 
     // Check enemies
     for (Enemy &enemy : enemyPool)
     {
-        if (!enemy.isActive()) continue;
+        if (!enemy.isActive() || !enemy.isAlive()) continue;
         
         const SDL_Rect *enemyPos = enemy.getPosition();
-        const SDL_Rect *enemyCol = enemy.getCollider();
+        const SDL_Rect *enemyCol = enemy.getHitBox();
         SDL_Rect enemyWorldCol = {
             enemyCol->x + enemyPos->x,
             enemyCol->y + enemyPos->y,
@@ -589,11 +706,11 @@ void GameLogic::checkTriggerCollisions()
 
         if (SDL_HasIntersection(&playerWorldHitbox, &enemyWorldCol))
         {
-            this->player.takeDamage(enemy.getAttackDmg());
             this->player.knockBack(
                 enemy.getPosition()->x,
                 enemy.getPosition()->y
             );
+            this->player.takeDamage(enemy.getAttackDmg(), true);
         }
     }
 }
@@ -675,12 +792,12 @@ TriggerZone GameLogic::createTriggerFromData(const ObjectData &data, size_t i)
             break;
         case TriggerEvent::TAKE_DMG:
             action = [this, data](TriggerZone*) {
-                this->player.takeDamage(data.trigger.amount);
                 showConsoleMessage(data.trigger.msg);
                 this->player.knockBack(
                     data.position.x,
                     data.position.y
                 );
+                this->player.takeDamage(data.trigger.amount, false);
             };
             break;
         case TriggerEvent::HEAL:

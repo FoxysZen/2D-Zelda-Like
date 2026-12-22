@@ -1,3 +1,5 @@
+#include <cstdlib>
+#include <ctime>
 #include "core/GameLogic.h"
 #include "graphics/RenderEngine.h"
 #include "input/InputManager.h"
@@ -14,6 +16,8 @@ const int FRAME_DELAY = 1000 / TARGET_FPS;
 
 int main (int argc, char *argv[])
 {
+    std::srand(std::time(nullptr));
+    
     RenderEngine renderer;
     renderer.init("2D Zelda Like", SCREEN_WIDTH, SCREEN_HEIGHT, SCALE);
 

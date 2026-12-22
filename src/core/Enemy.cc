@@ -1,4 +1,5 @@
 #include "Enemy.h"
+#include <cmath>
 
 Enemy::Enemy(EnemyType _type, const SDL_Rect &pos)
 {
@@ -28,8 +29,6 @@ void Enemy::update(float deltaTime)
             setState(StateMachine::IDLE);
         }
     }
-
-    updateSprite();
 }
 
 void Enemy::updateSprite()
@@ -72,7 +71,7 @@ void Enemy::updateSprite()
     if (animationFrame >= maxFrames)
     {
         animationFrame = 0;
-        if (state != StateMachine::KNOCK_BACK)
+        if (state == StateMachine::ATTACKING)
         {
             state = StateMachine::IDLE;
         }
@@ -84,6 +83,8 @@ void Enemy::spawn(EnemyType _type, const SDL_Rect &_position, AnyFlag _flag)
 {
     type = _type;
     position = _position;
+    rawPosX = static_cast<float>(position.x);
+    rawPosY = static_cast<float>(position.y);
     flag = _flag;
 
     setDefaultStats(type);
@@ -93,15 +94,50 @@ void Enemy::move(float dirX, float dirY, float deltaTime)
 {
     if (state == StateMachine::KNOCK_BACK) return;
 
-    if (dirX != 0.0f || dirY != 0.0f)
+    if (state != StateMachine::FOLLOWING)
     {
-        setState(StateMachine::WALKING);
+        movementTimer += deltaTime;
+        if (movementTimer >= idleTime && state == StateMachine::IDLE)
+        {
+            movementTimer = 0.0f;
+            // Select random direction
+            int dir = std::rand() % 4;
+
+            switch (dir)
+            {
+            case 0:
+                wanderDirX = 1.0f;
+                wanderDirY = 0.0f;
+                break;
+            case 1:
+                wanderDirX = -1.0f;
+                wanderDirY = 0.0f;
+                break;
+            case 2:
+                wanderDirX = 0.0f;
+                wanderDirY = 1.0f;
+                break;
+            case 3:
+                wanderDirX = 0.0f;
+                wanderDirY = -1.0f;
+                break;
+            }
+            setState(StateMachine::WALKING);
+        }
+        else if (movementTimer >= movingTime && state == StateMachine::WALKING)
+        {
+            movementTimer = 0.0f;
+            setState(StateMachine::IDLE);
+            wanderDirX = 0.0f;
+            wanderDirY = 0.0f;
+            return;
+        }
+
+        dirX = wanderDirX;
+        dirY = wanderDirY;
     }
-    else
-    {
-        setState(StateMachine::IDLE);
-        return;
-    }
+
+    if (state == StateMachine::IDLE) return;
 
     float actualSpeed = speed;
 
@@ -115,6 +151,29 @@ void Enemy::move(float dirX, float dirY, float deltaTime)
     {
         rawPosY += dirY * actualSpeed * deltaTime + subY;
         position.y = static_cast<int>(std::round(rawPosY));
+    }
+
+    if (std::abs(dirX) >= std::abs(dirY))
+    {
+        if (dirX > 0.0f)
+        {
+            direction = Direction::RIGHT;
+        }
+        else if (dirX < 0.0f)
+        {
+            direction = Direction::LEFT;
+        }
+    }
+    else
+    {
+        if (dirY > 0.0f)
+        {
+            direction = Direction::FRONT;
+        }
+        else if (dirY < 0.0f)
+        {
+            direction = Direction::BACK;
+        }
     }
 }
 
@@ -145,9 +204,45 @@ void Enemy::knockBack(int _posX, int _posY)
     setState(StateMachine::KNOCK_BACK);
 }
 
-const SDL_Rect *Enemy::getSpritePos() const
+const SDL_Rect Enemy::getSpritePos() const
 {
-    return &spritePos;
+    SDL_Rect pos = {0, 0, 0, 0};
+    int frames = 1;
+
+    if (state == StateMachine::WALKING ||
+        state == StateMachine::FOLLOWING)
+    {
+        pos = ENEMY_WALK;
+        frames = WALK_FRAMES;
+    }
+    else if (state == StateMachine::IDLE)
+    {
+        pos = ENEMY_GUARD;
+        frames = GUARD_FRAMES;
+    }
+    else if (state == StateMachine::DEFEATED ||
+             state == StateMachine::KNOCK_BACK)
+    {
+        pos = ENEMY_DEFEAT;
+        frames = DEFEAT_FRAMES;
+    }
+    else if (state == StateMachine::ATTACKING)
+    {
+        pos = ENEMY_ATTACK;
+        frames = ATTACK_FRAMES;
+    }
+
+    if (direction == Direction::LEFT || direction == Direction::RIGHT)
+    {
+        pos.x += 1 * SPRITE_SIZE * frames;
+    }
+    else if (direction == Direction::BACK)
+    {
+        pos.x += 2 * SPRITE_SIZE * frames;
+    }
+
+    pos.x += animationFrame * SPRITE_SIZE;
+    return pos;
 }
 
 const SDL_Rect *Enemy::getPosition() const
@@ -155,9 +250,24 @@ const SDL_Rect *Enemy::getPosition() const
     return &position;
 }
 
-const SDL_Rect *Enemy::getCollider() const
+const SDL_Rect *Enemy::getMapCollider() const
 {
     return &collision;
+}
+
+const SDL_Rect *Enemy::getHurtBox() const
+{
+    return &hurtBox;
+}
+
+const SDL_Rect *Enemy::getHitBox() const
+{
+    return &hitBox;
+}
+
+int Enemy::getFollowingRadius() const
+{
+    return followingRadius;
 }
 
 EnemyType Enemy::getType() const
@@ -236,6 +346,20 @@ int Enemy::getAttackDmg() const
     return attackDamage;
 }
 
+float Enemy::getAnimationRate() const
+{
+    float rate = 0.125f;
+
+    switch (state)
+    {
+        default:
+            rate = 0.125f;
+            break;
+    }
+
+    return rate;
+}
+
 bool Enemy::isAlive() const
 {
     return health > 0;
@@ -253,24 +377,26 @@ bool Enemy::isAttacking() const
 
 void Enemy::setState(StateMachine newState)
 {
+    if (state == newState) return;
+    
     if (state == StateMachine::KNOCK_BACK && knockBackTimer > 0.0f &&
-            newState != StateMachine::DEFEATED)
-        {
-            return;
-        }
-        // No state change while attacking (Except death).
-        if (isAttacking() && newState != StateMachine::DEFEATED)
-        {
-            return;
-        }
+        newState != StateMachine::DEFEATED)
+    {
+        return;
+    }
+    // No state change while attacking (Except death).
+    if (isAttacking() && newState != StateMachine::DEFEATED)
+    {
+        return;
+    }
 
-        if (state == StateMachine::DEFEATED && health <= 0)
-        {
-            return;
-        }
+    if (state == StateMachine::DEFEATED && health <= 0)
+    {
+        return;
+    }
 
-        state = newState;
-        animationFrame = 0;
+    state = newState;
+    animationFrame = 0;
 }
 
 void Enemy::takeDamage(int amount)
@@ -299,7 +425,7 @@ void Enemy::setDefaultStats(EnemyType type)
     active = true;
 
     collision = { 3, 8, 10, 7 };
-    speed = 80;
+    speed = 30;
     health = 4;
     maxHealth = 4;
     attackDamage = 1;
@@ -311,11 +437,11 @@ void Enemy::setDefaultStats(EnemyType type)
 
     SPRITE_SIZE = 16;
 
-    Enemy_GUARD = { 0, 16, SPRITE_SIZE, SPRITE_SIZE };
-    Enemy_WALK = { 0, 32, SPRITE_SIZE, SPRITE_SIZE };
-    Enemy_PRE_ATTACK = { 64, 0, SPRITE_SIZE, SPRITE_SIZE };
-    Enemy_ATTACK = { 0, 64, SPRITE_SIZE, SPRITE_SIZE };
-    Enemy_DEFEAT = { 0, 48, SPRITE_SIZE, SPRITE_SIZE };
+    ENEMY_GUARD = { 0, 16, SPRITE_SIZE, SPRITE_SIZE };
+    ENEMY_WALK = { 0, 32, SPRITE_SIZE, SPRITE_SIZE };
+    ENEMY_PRE_ATTACK = { 64, 0, SPRITE_SIZE, SPRITE_SIZE };
+    ENEMY_ATTACK = { 0, 64, SPRITE_SIZE, SPRITE_SIZE };
+    ENEMY_DEFEAT = { 0, 48, SPRITE_SIZE, SPRITE_SIZE };
 
     GUARD_FRAMES = 4;
     WALK_FRAMES = 4;
@@ -327,9 +453,25 @@ void Enemy::setDefaultStats(EnemyType type)
     switch (type)
     {
     case SLIME:
-        speed = 60;
+        speed = 30;
+        health = 12;
+        maxHealth = 12;
+        ENEMY_GUARD = { 0, 16, SPRITE_SIZE, SPRITE_SIZE };
+        ENEMY_WALK = { 0, 16, SPRITE_SIZE, SPRITE_SIZE };
         break;
     case SKELLY:
       break;
     }
+}
+
+void Enemy::setPositionX(int _x)
+{
+    position.x = _x;
+    rawPosX = static_cast<float>(_x);
+}
+
+void Enemy::setPositionY(int _y)
+{
+    position.y = _y;
+    rawPosY = static_cast<float>(_y);
 }

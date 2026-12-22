@@ -93,6 +93,10 @@ class GameLogic
          */
         void update(const float &_deltaTime);
         /**
+         * @brief Updates the movement of the enemies respect to the player.
+         */
+        void updateEnemies();
+        /**
          * @brief Calculates when the animations have to change sprite.
          */
         void updateAnimations();
@@ -333,6 +337,7 @@ class GameLogic
         float playerRateAnimation = 0.125f;
         float bgTimer = 0.0f;
         float playerTimer = 0.0f;
+        float enemyTimer = 0.0f;
 
         std::vector<TriggerZone> triggers;
         std::vector<std::vector<TriggerZone*>> triggerGrid;
@@ -356,6 +361,8 @@ class GameLogic
         // Enemies
         std::array<Enemy, 32> enemyPool;
         uint8_t enemyPoolIdx = 0;
+
+        std::unordered_set<Enemy *> attackedEnemies;
 
         // Trigger tiles
         static constexpr uint16_t BUSH_TILE = 10;

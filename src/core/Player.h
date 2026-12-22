@@ -134,6 +134,12 @@ class Player
          * @return int.
          */
         int getMaxHealth() const;
+        /**
+         * @brief Gets the Attack Damage of the player.
+         * 
+         * @return int.
+         */
+        int getAttackDmg() const;
 
         /**
          * @brief Sets the new world position of the player.
@@ -169,9 +175,10 @@ class Player
         /**
          * @brief Substracts amount to the Player health.
          * 
-         * @param amount The amount of damage received.
+         * @param amount          The amount of damage received.
+         * @param getInvulnerable Set invulnerability after the damage.
          */
-        void takeDamage(int amount);
+        void takeDamage(int amount, bool getInvulnerable);
         /**
          * @brief Adds amount to the Player health.
          * 
@@ -211,6 +218,8 @@ class Player
         float subX = 0.0f, subY = 0.0f;
         float speed = 90.0f; // px/s
         float slowDown = 0.75f;
+        float invulnerabilityTimer = 0.0f;
+        bool invulnerable = false;
 
         // Knock Back
         float knockDirX = 0.0f;
