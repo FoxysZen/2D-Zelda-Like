@@ -252,10 +252,10 @@ class LevelManager
             level.objectMap = {
                 { 158, { 112, 288, 16, 16 }, true, false, { WARP_HITBOX, TriggerEvent::CHANGE_MAP, TriggerType::ON_ENTER, W01, { 320, 112, PLAYER_SIZE, PLAYER_SIZE }, } }, // Warp
                 { D01_CHEST, { 112, 48, 16, 16 }, true, false, { ITEM_HITBOX, TriggerEvent::CHEST, TriggerType::INTERACTIVE, "", {}, "", 1, HEART_CONTAINER, ChestFlag::D01_ENTRY, true } }, // CHEST
-                { 0, { 272, 75, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, HEART, std::monostate {}, true }}, // ITEM
-                { 0, { 272, 85, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, HEART_CONTAINER, std::monostate {}, true }}, // ITEM
+                { 0, { 272, 75, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE, std::monostate {}, true }}, // ITEM
+                { 0, { 272, 85, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE, std::monostate {}, true }}, // ITEM
                 { 0, { 282, 75, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE, std::monostate {}, true }}, // ITEM
-                { 0, { 282, 85, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, HEART, std::monostate {}, true }}, // ITEM
+                { 0, { 282, 85, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE, std::monostate {}, true }}, // ITEM
                 { 0, { 64, 96, 16, 16 }, true, false, { DAMAGE_HITBOX, TriggerEvent::TAKE_DMG, TriggerType::ON_ENTER, "", {}, "Damaged 1!", 1 } } // TRAP
             };
 

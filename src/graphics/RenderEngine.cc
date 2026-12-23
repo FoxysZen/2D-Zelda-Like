@@ -1,17 +1,22 @@
 #include "RenderEngine.h"
 #include "LevelManager.h"
+#include "UiManager.h"
 #include <SDL2/SDL_rect.h>
+#include <SDL2/SDL_stdinc.h>
 #include <cstdint>
 #include <string>
 
-RenderEngine::RenderEngine() {}
-RenderEngine::~RenderEngine() {}
-
-int RenderEngine::init(const char *title, int width, int height, int _scale)
+RenderEngine::RenderEngine(int width, int height) : ui(width, height)
 {
-    scale        = _scale;
     screenWidth  = width;
     screenHeight = height;
+}
+
+RenderEngine::~RenderEngine() {}
+
+int RenderEngine::init(const char *title, int _scale)
+{
+    scale = _scale;
 
     if (SDL_Init(SDL_INIT_VIDEO) < 0)
     {
@@ -23,8 +28,8 @@ int RenderEngine::init(const char *title, int width, int height, int _scale)
         title,
         SDL_WINDOWPOS_CENTERED,
         SDL_WINDOWPOS_CENTERED,
-        width * scale,
-        height * scale,
+        screenWidth * scale,
+        screenHeight * scale,
         SDL_WINDOW_SHOWN
     );
     if (!window)
@@ -565,6 +570,7 @@ void RenderEngine::render(GameLogic *game)
     }
 
     // if (game->getState() == GameState::PLAYING)
+    // Health counter
     const SDL_Rect *healthSprite = ui.getHealthSpritePos();
     const SDL_Rect *healthPos = ui.getHealthPos();
     SDL_Rect healthScreenPos = {
@@ -608,6 +614,38 @@ void RenderEngine::render(GameLogic *game)
 
         healthScreenPos.x += ui.TILE_SIZE * scale;
     }
+
+    // Rupee Icon
+    const SDL_Rect *rupeeSprite = ui.getRupeeSpritePos();
+    const SDL_Rect *rupeePos = ui.getRupeePos();
+    SDL_Rect rupeeScreenPos = {
+        rupeePos->x * scale,
+        rupeePos->y * scale,
+        rupeePos->w * scale,
+        rupeePos->h * scale
+    };
+
+    SDL_RenderCopy(
+        renderer,
+        atlases[UI_ATLAS],
+        rupeeSprite,
+        &rupeeScreenPos
+    );
+
+    // Rupee counter
+    char buf[32];
+    int rupees = player->getRupeeCounter();
+    SDL_itoa(rupees, buf, 10);
+
+    int digits = static_cast<int>(SDL_strlen(buf));
+    int charWidth = 7 * scale;
+
+    drawText(
+        buf,
+        rupeeScreenPos.x - scale - (charWidth * digits),
+        rupeeScreenPos.y + scale,
+        0
+    );
 
     // Updates the Render
     SDL_RenderPresent(renderer);

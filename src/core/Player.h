@@ -146,6 +146,12 @@ class Player
          * @return int.
          */
         int getAttackDmg() const;
+        /**
+         * @brief Gets the Rupee Counter.
+         * 
+         * @return int.
+         */
+        int getRupeeCounter() const;
 
         /**
          * @brief Sets the new world position of the player.

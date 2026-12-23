@@ -362,6 +362,11 @@ int Player::getAttackDmg() const
     return attackDamage;
 }
 
+int Player::getRupeeCounter() const
+{
+    return rupees;
+}
+
 void Player::setPosition(const SDL_Rect &newPos)
 {
     position = newPos;

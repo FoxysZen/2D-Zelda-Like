@@ -18,8 +18,8 @@ int main (int argc, char *argv[])
 {
     std::srand(std::time(nullptr));
     
-    RenderEngine renderer;
-    renderer.init("2D Zelda Like", SCREEN_WIDTH, SCREEN_HEIGHT, SCALE);
+    RenderEngine renderer = RenderEngine(SCREEN_WIDTH, SCREEN_HEIGHT);
+    renderer.init("2D Zelda Like", SCALE);
 
     InputManager inputManager;
 

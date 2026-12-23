@@ -10,7 +10,7 @@
 class UiManager
 {
     public:
-        UiManager();
+        UiManager(int width, int height);
         ~UiManager();
 
         /**
@@ -26,9 +26,28 @@ class UiManager
          */
         const SDL_Rect *getHealthSpritePos();
 
+        /**
+         * @brief Returns the position of the rupee ui element.
+         * 
+         * @return Constant pointer to SDL_Rect.
+         */
+        const SDL_Rect *getRupeePos();
+        /**
+         * @brief Gets the rupee sprite position.
+         * 
+         * @return Constant pointer to SDL_Rect.
+         */
+        const SDL_Rect *getRupeeSpritePos();
+
         static constexpr uint8_t TILE_SIZE = 9;
         
     private:
+        int screenWidth = 0;
+        int screenHeight = 0;
+
         SDL_Rect healthPos = { 4, 4, TILE_SIZE, TILE_SIZE };
         SDL_Rect healthSprite = { 0, 0, TILE_SIZE, TILE_SIZE };
+
+        SDL_Rect rupeePos = { screenWidth, screenHeight, TILE_SIZE, TILE_SIZE };
+        SDL_Rect rupeeSprite = { 18, 9, TILE_SIZE, TILE_SIZE };
 };
