@@ -1,4 +1,5 @@
 #include "Enemy.h"
+#include "Item.h"
 #include <cmath>
 
 Enemy::Enemy(EnemyType _type, const SDL_Rect &pos)
@@ -13,7 +14,7 @@ Enemy::~Enemy() {}
 
 void Enemy::update(float deltaTime)
 {
-    if (state == StateMachine::KNOCK_BACK)
+    if (knockBackTimer > 0.0f)
     {
         knockBackTimer -= deltaTime;
 
@@ -26,7 +27,8 @@ void Enemy::update(float deltaTime)
         if (knockBackTimer <= 0.0f)
         {
             knockBackTimer = 0.0f;
-            setState(StateMachine::IDLE);
+            if (state == StateMachine::KNOCK_BACK)
+                setState(StateMachine::IDLE);
         }
     }
 }
@@ -92,7 +94,8 @@ void Enemy::spawn(EnemyType _type, const SDL_Rect &_position, AnyFlag _flag)
 
 void Enemy::move(float dirX, float dirY, float deltaTime)
 {
-    if (state == StateMachine::KNOCK_BACK) return;
+    if (state == StateMachine::KNOCK_BACK ||
+        state == StateMachine::DEFEATED) return;
 
     if (state != StateMachine::FOLLOWING)
     {
@@ -220,7 +223,7 @@ const SDL_Rect Enemy::getSpritePos() const
         pos = ENEMY_GUARD;
         frames = GUARD_FRAMES;
     }
-    else if (state == StateMachine::DEFEATED ||
+    else if (state == StateMachine::DEFEATED || 
              state == StateMachine::KNOCK_BACK)
     {
         pos = ENEMY_DEFEAT;
@@ -243,6 +246,11 @@ const SDL_Rect Enemy::getSpritePos() const
 
     pos.x += animationFrame * SPRITE_SIZE;
     return pos;
+}
+
+const SDL_Rect *Enemy::getShadowPos() const
+{
+    return &ENEMY_SHADOW;
 }
 
 const SDL_Rect *Enemy::getPosition() const
@@ -360,6 +368,11 @@ float Enemy::getAnimationRate() const
     return rate;
 }
 
+ItemType Enemy::getDrop() const
+{
+    return drop;
+}
+
 bool Enemy::isAlive() const
 {
     return health > 0;
@@ -384,8 +397,9 @@ void Enemy::setState(StateMachine newState)
     {
         return;
     }
-    // No state change while attacking (Except death).
-    if (isAttacking() && newState != StateMachine::DEFEATED)
+
+    if (isAttacking() && newState != StateMachine::DEFEATED &&
+        newState != StateMachine::KNOCK_BACK)
     {
         return;
     }
@@ -399,14 +413,17 @@ void Enemy::setState(StateMachine newState)
     animationFrame = 0;
 }
 
-void Enemy::takeDamage(int amount)
+bool Enemy::takeDamage(int amount)
 {
     health -= amount;
     if (health <= 0)
     {
         health = 0;
         setState(StateMachine::DEFEATED);
+        return true;
     }
+
+    return false;
 }
 
 void Enemy::heal(int amount)
@@ -450,6 +467,8 @@ void Enemy::setDefaultStats(EnemyType type)
     DEFEAT_FRAMES = 6;
     KNOCK_BACK_FRAMES = 2;
 
+    drop = ItemType::DROP;
+
     switch (type)
     {
     case SLIME:
@@ -458,6 +477,8 @@ void Enemy::setDefaultStats(EnemyType type)
         maxHealth = 12;
         ENEMY_GUARD = { 0, 16, SPRITE_SIZE, SPRITE_SIZE };
         ENEMY_WALK = { 0, 16, SPRITE_SIZE, SPRITE_SIZE };
+        ENEMY_DEFEAT = { 0, 32, SPRITE_SIZE, SPRITE_SIZE };
+        DEFEAT_FRAMES = 5;
         break;
     case SKELLY:
       break;

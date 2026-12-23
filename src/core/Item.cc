@@ -20,7 +20,7 @@ void Item::updateItem(float deltaTime)
         if (hasAnimation) updateAnimation();
         floatTimer -= FLOAT_INTERVAL;
 
-        if (offsetPosY <= -5) floatUp = false;
+        if (offsetPosY <= -4) floatUp = false;
         else if (offsetPosY >= 0) floatUp = true;
 
         if (floatUp) --offsetPosY;
@@ -122,9 +122,9 @@ bool Item::isAnimated() const
     {
     case HEART_CONTAINER:
     case SWORD:
-    case RUPEE:
         return true;
     
+    case RUPEE:
     case HEART:
     case JAM:
     case DROP:
@@ -185,7 +185,7 @@ void Item::setSprite()
         spritePos = { 0, 32, 16, 16 };
         break;
     case RUPEE:
-        spritePos = { 0, 0, 16, 16 };
+        spritePos = { 0, 48, 16, 16 };
         break;
     case JAM:
         spritePos = { 0, 0, 16, 16 };

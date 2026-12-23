@@ -1,6 +1,7 @@
 #pragma once
 #include "GameFlags.h"
 #include "../GlobalEnums.h"
+#include "Item.h"
 #include <SDL2/SDL_rect.h>
 #include <string>
 
@@ -63,6 +64,12 @@ class Enemy
          * @return const SDL_Rect with the current position of the sprite in the atlas.
          */
         const SDL_Rect getSpritePos() const;
+        /**
+         * @brief Gets the position of the shadow in the atlas.
+         * 
+         * @return const SDL_Rect*.
+         */
+        const SDL_Rect *getShadowPos() const;
         /**
          * @brief Gets the position.
          * 
@@ -147,6 +154,12 @@ class Enemy
          * @return float 
          */
         float getAnimationRate() const;
+        /**
+         * @brief Gets the Drop of the enemy.
+         * 
+         * @return ItemType.
+         */
+        ItemType getDrop() const;
 
         /**
          * @brief Checks if the enemy is alive.
@@ -178,8 +191,10 @@ class Enemy
          * @brief Substracts amount to the enemy health.
          * 
          * @param amount The amount of damage received.
+         *
+         * @return true if the enemy dies, otherwise false.
          */
-        void takeDamage(int amount);
+        bool takeDamage(int amount);
         /**
          * @brief Adds amount to the enemy health.
          * 
@@ -235,6 +250,7 @@ class Enemy
         int maxHealth = 4;
         int attackDamage = 1;
         int defense = 0;
+        ItemType drop = ItemType::DROP;
 
         // Knock Back
         float knockDirX = 0.0f;
@@ -256,16 +272,18 @@ class Enemy
         std::string currentAtlas = "assets/characters/slimeAtlas.png";
         SDL_Rect spritePos = { 0, 0, 16, 16 };
 
+        const SDL_Rect ENEMY_SHADOW = { 64, 0, SPRITE_SIZE, SPRITE_SIZE };
         SDL_Rect ENEMY_GUARD = { 0, 16, SPRITE_SIZE, SPRITE_SIZE };
         SDL_Rect ENEMY_WALK = { 0, 16, SPRITE_SIZE, SPRITE_SIZE };
         SDL_Rect ENEMY_PRE_ATTACK = { 64, 0, SPRITE_SIZE, SPRITE_SIZE };
         SDL_Rect ENEMY_ATTACK = { 0, 64, SPRITE_SIZE, SPRITE_SIZE };
-        SDL_Rect ENEMY_DEFEAT = { 0, 48, SPRITE_SIZE, SPRITE_SIZE };
+        SDL_Rect ENEMY_DEFEAT = { 0, 32, SPRITE_SIZE, SPRITE_SIZE };
+        SDL_Rect ENEMY_KNOCK_BACK = { 0, 32, SPRITE_SIZE, SPRITE_SIZE };
 
         uint8_t GUARD_FRAMES = 4;
         uint8_t WALK_FRAMES = 4;
         uint8_t PRE_ATTACK_FRAMES = 4;
         uint8_t ATTACK_FRAMES = 4;
-        uint8_t DEFEAT_FRAMES = 6;
+        uint8_t DEFEAT_FRAMES = 5;
         uint8_t KNOCK_BACK_FRAMES = 2;
 };

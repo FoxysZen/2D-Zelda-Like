@@ -291,7 +291,16 @@ void RenderEngine::render(GameLogic *game)
             flip = SDL_FLIP_HORIZONTAL;
         }
 
-        //SDL_RenderCopy(renderer, atlases[SLIME_ATLAS], shadow, &shadowPos);
+        if (enemy.isAlive())
+        {
+            SDL_RenderCopy(
+                renderer,
+                atlases[*enemyAtlas],
+                enemy.getShadowPos(),
+                &enemyWorldPos
+            );
+        }
+
         SDL_RenderCopyEx(
             renderer,
             atlases[*enemyAtlas],
@@ -321,6 +330,17 @@ void RenderEngine::render(GameLogic *game)
     {
         flip = SDL_FLIP_HORIZONTAL;
     }
+
+    playerPos.y += scale; // Draw the shadow 1 pixel under
+
+    SDL_RenderCopy(
+        renderer,
+        atlases[playerAtlas],
+        player->getShadowPos(),
+        &playerPos
+    );
+
+    playerPos.y -= scale; // Restore the original value
 
     bool lookingBack = player->getDirection() == Direction::BACK;
     if (!lookingBack)

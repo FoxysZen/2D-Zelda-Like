@@ -81,6 +81,12 @@ class Player
          */
         const SDL_Rect getSpritePos() const;
         /**
+         * @brief Gets the position of the shadow in the atlas.
+         * 
+         * @return const SDL_Rect*.
+         */
+        const SDL_Rect *getShadowPos() const;
+        /**
          * @brief Gets the Atlas Name of the player.
          * 
          * @return Constant pointer to the std:string.
@@ -264,6 +270,7 @@ class Player
         StateMachine state = IDLE;
         Direction direction = FRONT;
 
+        const SDL_Rect PLAYER_SHADOW = { 112, 0, SPRITE_SIZE, SPRITE_SIZE };
         const SDL_Rect PLAYER_IDLE = { 0, 16, SPRITE_SIZE, SPRITE_SIZE };
         const SDL_Rect PLAYER_WALK = { 0, 32, SPRITE_SIZE, SPRITE_SIZE };
         const SDL_Rect PLAYER_DEFEAT = { 0, 48, SPRITE_SIZE, SPRITE_SIZE };

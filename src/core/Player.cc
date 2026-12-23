@@ -243,6 +243,11 @@ const SDL_Rect Player::getSpritePos() const
     return pos;
 }
 
+const SDL_Rect *Player::getShadowPos() const
+{
+    return &PLAYER_SHADOW;
+}
+
 std::string Player::getAtlasName() const
 {
     return currentAtlas;

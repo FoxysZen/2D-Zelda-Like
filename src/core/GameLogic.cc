@@ -669,7 +669,7 @@ void GameLogic::checkTriggerCollisions()
 
         for (Enemy &enemy : enemyPool)
         {
-            if (!enemy.isActive()) continue;
+            if (!enemy.isActive() || !enemy.isAlive()) continue;
 
             const SDL_Rect *enemyPos = enemy.getPosition();
             const SDL_Rect *hurtBox  = enemy.getHurtBox();
@@ -684,8 +684,16 @@ void GameLogic::checkTriggerCollisions()
             if (SDL_HasIntersection(&enemyWorldHurtBox, &swordWorldHitbox) &&
                 attackedEnemies.insert(&enemy).second)
             {
-                enemy.takeDamage(player.getAttackDmg());
                 enemy.knockBack(playerPos->x, playerPos->y);
+                if (enemy.takeDamage(player.getAttackDmg()))
+                {
+                    addTemporalItem(
+                        enemy.getDrop(),
+                        *enemy.getPosition(),
+                        SourceItem::GROUND_ITEM,
+                        std::monostate{}
+                    );
+                }
             }
         }
     }
