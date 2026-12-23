@@ -244,28 +244,28 @@ class Player
         int attackReach = 16;
         int attackThickness = 32;
         const std::vector<std::pair<int, int>> swordSpriteOffsetFront = {
-            {  0, 0 },
-            { -5, 4 },
-            { -5, 4 },
-            { -5, 4 }
+            { -9, -6 },
+            { -9,  1 },
+            { -9,  1 },
+            { -9,  1 }
         };
         const std::vector<std::pair<int, int>> swordSpriteOffsetLeft = {
-            {  -4, 14 },
-            { -13,  0 },
-            { -10, -5 },
-            {  -7, -5 }
+            { -5, -8 },
+            { -8, -8 },
+            { -8, -8 },
+            { -8, -8 }
         };
         const std::vector<std::pair<int, int>> swordSpriteOffsetRight = {
-            {  0, 0 },
-            { -3, 5 },
-            { -2, 5 },
-            { -2, 5 }
+            { -5, -8 },
+            { -8, -8 },
+            { -8, -8 },
+            { -8, -8 }
         };
         const std::vector<std::pair<int, int>> swordSpriteOffsetBack = {
-            {  0,  0 },
-            { -3, -8 },
-            { -3, -8 },
-            { -3, -8 }
+            { -5, -10 },
+            { -8, -16 },
+            { -8, -16 },
+            { -8, -16 }
         };
 
         int animationFrame = 0;

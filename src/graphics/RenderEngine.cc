@@ -2,6 +2,7 @@
 #include "LevelManager.h"
 #include "UiManager.h"
 #include <SDL2/SDL_rect.h>
+#include <SDL2/SDL_render.h>
 #include <SDL2/SDL_stdinc.h>
 #include <cstdint>
 #include <string>
@@ -364,14 +365,30 @@ void RenderEngine::render(GameLogic *game)
         SDL_Rect swordPos;
         swordPos.x = (rawPlayerPos->x + offset->first - viewPort.x) * scale;
         swordPos.y = (rawPlayerPos->y + offset->second - viewPort.y) * scale;
-        swordPos.w = spriteSize * scale;
-        swordPos.h = spriteSize * scale;
+        swordPos.w = 32 * scale;
+        swordPos.h = 32 * scale;
 
-        SDL_Rect swordSprite = playerSprite;
-        swordSprite.y += spriteSize;
+        SDL_Rect swordSprite = {
+            playerSprite.x,
+            playerSprite.y + spriteSize,
+            32,
+            32
+        };
+
+        if (lookingBack)
+        {
+            flip = SDL_FLIP_VERTICAL;
+            swordSprite.x = (swordSprite.x - 8 * spriteSize) * 2;
+        }
+        else
+        {
+            swordSprite.x *= 2;
+        }
 
         SDL_RenderCopyEx(renderer, atlases[playerAtlas], &swordSprite, 
                          &swordPos, 0.0, nullptr, flip);
+
+        flip = SDL_FLIP_NONE;
     }
 
     if (lookingBack)
