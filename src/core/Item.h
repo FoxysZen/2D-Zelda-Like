@@ -12,9 +12,11 @@
  */
 enum ItemType
 {
-    HEART_CONTAINER,
     HEART,
+    HEART_CONTAINER,
+    HEART_PIECE,
     RUPEE,
+    RUPEE_PINK,
     SWORD,
     JAM,
     DROP // Selects between Heart and Rupee

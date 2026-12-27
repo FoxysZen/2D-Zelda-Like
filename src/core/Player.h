@@ -202,9 +202,11 @@ class Player
          */
         void addHeart();
         /**
-         * @brief Adds 1 rupee.
+         * @brief Adds an amount of rupees.
+         *
+         * @param amount The amount of rupees to add.
          */
-        void addRupee();
+        void addRupee(int amount);
 
         /**
          * @brief Updates data parameters related to the player.

@@ -458,9 +458,9 @@ void Player::addHeart()
     health = maxHealth;
 }
 
-void Player::addRupee()
+void Player::addRupee(int amount)
 {
-    ++rupees;
+    rupees += amount;
 }
 
 void Player::updateData(SaveData &saveData)

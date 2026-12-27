@@ -943,8 +943,14 @@ void GameLogic::updateStats(ItemType type)
         case HEART_CONTAINER:
             player.addHeart();
             break;
+        case HEART_PIECE:
+            player.addHeart(); // TODO: add heart piece system
+            break;
         case RUPEE:
-            player.addRupee();
+            player.addRupee(1);
+            break;
+        case RUPEE_PINK:
+            player.addRupee(5);
             break;
         case SWORD:
             break;

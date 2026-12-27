@@ -83,12 +83,16 @@ const std::string *Item::getMsg() const
 {
     switch (type)
     {
+    case HEART_PIECE:
+        return &MSG_HEART_PIECE_EN;
     case HEART_CONTAINER:
         return &MSG_HEART_CONTAINER_EN;
     case HEART:
         return &MSG_HEART_EN;
     case RUPEE:
         return &MSG_RUPEE_EN;
+    case RUPEE_PINK:
+        return &MSG_RUPEE_PINK_EN;
     case SWORD:
         return &MSG_SWORD_EN;
     case JAM:
@@ -121,10 +125,12 @@ bool Item::isAnimated() const
     switch (type)
     {
     case HEART_CONTAINER:
+    case HEART_PIECE:
     case SWORD:
         return true;
     
     case RUPEE:
+    case RUPEE_PINK:
     case HEART:
     case JAM:
     case DROP:
@@ -140,12 +146,14 @@ bool Item::isBigShadow() const
     {
     // Big items
     case HEART_CONTAINER:
+    case HEART_PIECE:
     case SWORD:
         return true;
     
     // Small items
     case HEART:
     case RUPEE:
+    case RUPEE_PINK:
     case JAM:
     case DROP:
         return false;
@@ -177,6 +185,9 @@ void Item::setSprite()
     case HEART_CONTAINER:
         spritePos = { 0, 16, 16, 16 };
         break;
+    case HEART_PIECE:
+        spritePos = { 0, 0, 16, 16 };
+        break;
     case SWORD:
         spritePos = { 0, 0, 16, 16 };
         break;
@@ -186,6 +197,9 @@ void Item::setSprite()
         break;
     case RUPEE:
         spritePos = { 0, 48, 16, 16 };
+        break;
+    case RUPEE_PINK:
+        spritePos = { 16, 48, 16, 16 };
         break;
     case JAM:
         spritePos = { 0, 0, 16, 16 };
