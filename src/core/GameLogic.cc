@@ -294,20 +294,13 @@ void GameLogic::loadLevel(const std::string &levelName)
     int size = map->decorationMap.size();
     for (int i = 0; i < size; ++i)
     {
-        if (map->atlas == WORLD_ATLAS_1)
+        if (map->decorationMap[i] == BUSH_TILE)
         {
-            if (map->decorationMap[i] == BUSH_TILE)
-            {
-                triggers.push_back(createBushTrigger(i, map->mapWidth,
-                                                     map->tileSize, true));
-                triggers.push_back(createBushTrigger(i, map->mapWidth,
-                                                     map->tileSize, false));
-            }
+            triggers.push_back(createBushTrigger(i, map->mapWidth,
+                                                    map->tileSize, true));
+            triggers.push_back(createBushTrigger(i, map->mapWidth,
+                                                    map->tileSize, false));
         }
-        //else if (map->atlas == DUNGEON_ATLAS_1)
-        //{
-
-        //}
     }
 
     for (auto &trigger : triggers)
@@ -380,9 +373,9 @@ const std::array<Enemy, 32> *GameLogic::getEnemyPool() const
     return &enemyPool;
 }
 
-const SDL_Rect *GameLogic::getKeySpritePos() const
+int GameLogic::getKeyItemPos() const
 {
-    return &spriteKeyItem;
+    return holdItemIdx;
 }
 
 bool GameLogic::isRunning() const
@@ -592,7 +585,13 @@ void GameLogic::checkTriggerCollisions()
         {
             if (item.isKeyItem())
             {
-                spriteKeyItem = item.getSpritePos();
+                // Set fake item to hold
+                itemPool[holdItemIdx].spawn(
+                    item.getType(),
+                    { -16, -16, 0, 0 },
+                    SourceItem::CHEST_ITEM,
+                    std::monostate{}
+                );
                 player.setState(StateMachine::ITEM_HOLD);
                 showMessage(*item.getMsg());
             }
@@ -624,7 +623,13 @@ void GameLogic::checkTriggerCollisions()
         {
             if (item.isKeyItem())
             {
-                spriteKeyItem = item.getSpritePos();
+                // Set fake item to hold
+                itemPool[holdItemIdx].spawn(
+                    item.getType(),
+                    { -16, -16, 0, 0 },
+                    SourceItem::CHEST_ITEM,
+                    std::monostate{}
+                );
                 player.setState(StateMachine::ITEM_HOLD);
                 showMessage(*item.getMsg());
             }
@@ -964,7 +969,7 @@ void GameLogic::updateStats(ItemType type)
 void GameLogic::addTemporalItem(ItemType type, const SDL_Rect &pos,
                                 SourceItem src, AnyFlag flag)
 {
-    SDL_Rect col = { -4, -4, 24, 24 };
+    SDL_Rect col = { 0, 4, 16, 16 };
     ItemType itemType = type;
     if (type == ItemType::DROP)
     {
@@ -992,7 +997,7 @@ void GameLogic::addTemporalItem(ItemType type, const SDL_Rect &pos,
 void GameLogic::addPermanentItem(ItemType type, const SDL_Rect &pos,
                                  SourceItem src, AnyFlag flag)
 {
-    SDL_Rect col = { -4, -4, 24, 24 };
+    SDL_Rect col = { 0, 4, 16, 16 };
     ItemType itemType = type;
     if (type == ItemType::DROP)
     {

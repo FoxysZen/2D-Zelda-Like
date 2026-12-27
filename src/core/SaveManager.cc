@@ -148,8 +148,8 @@ namespace SaveManager
 
     void setDefault(SaveData &outData)
     {
-        outData.mapName = "testDungeon";
-        outData.position = { 96, 96, 16, 16 };
+        outData.mapName = "test";
+        outData.position = { 336, 320, 16, 16 };
         outData.dir = Direction::FRONT;
         outData.health = 12;
         outData.maxHealth = 12;

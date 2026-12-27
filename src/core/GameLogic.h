@@ -27,50 +27,50 @@
 
 // Tile IDs
 // Water tile
-static constexpr uint16_t waterFull_TILE = 252;
+static constexpr uint16_t waterFull_TILE = 972;
 // Water inside
-static constexpr uint16_t waterInsideCornerUL_TILE = 220;
-static constexpr uint16_t waterInsideCornerDL_TILE = 236;
-static constexpr uint16_t waterInsideCornerUR_TILE = 222;
-static constexpr uint16_t waterInsideCornerDR_TILE = 238;
+static constexpr uint16_t waterInsideCornerUL_TILE = 844;
+static constexpr uint16_t waterInsideCornerDL_TILE = 908;
+static constexpr uint16_t waterInsideCornerUR_TILE = 846;
+static constexpr uint16_t waterInsideCornerDR_TILE = 910;
 // Water outside
-static constexpr uint16_t waterOutsideCornerUL_TILE = 214;
-static constexpr uint16_t waterOutsideCornerDL_TILE = 246;
-static constexpr uint16_t waterOutsideCornerUR_TILE = 218;
-static constexpr uint16_t waterOutsideCornerDR_TILE = 250;
+static constexpr uint16_t waterOutsideCornerUL_TILE = 838;
+static constexpr uint16_t waterOutsideCornerDL_TILE = 966;
+static constexpr uint16_t waterOutsideCornerUR_TILE = 842;
+static constexpr uint16_t waterOutsideCornerDR_TILE = 970;
 // Water sides
-static constexpr uint16_t waterSideU_TILE = 216;
-static constexpr uint16_t waterSideL_TILE = 230;
-static constexpr uint16_t waterSideR_TILE = 234;
-static constexpr uint16_t waterSideD_TILE = 248;
+static constexpr uint16_t waterSideU_TILE = 840;
+static constexpr uint16_t waterSideL_TILE = 902;
+static constexpr uint16_t waterSideR_TILE = 906;
+static constexpr uint16_t waterSideD_TILE = 968;
 
 // Flora
 static constexpr uint16_t blueFlower_TILE  = 6;
-static constexpr uint16_t whiteFlower_TILE = 22;
-static constexpr uint16_t redMushroom_TILE = 38;
+static constexpr uint16_t whiteFlower_TILE = 70;
+static constexpr uint16_t redMushroom_TILE = 134;
 static constexpr uint16_t bush_TILE = 10;
-static constexpr uint16_t cutBush_TILE = 41;
+static constexpr uint16_t cutBush_TILE = 11;
 
 // Dungeon
-static constexpr uint16_t groundFlameTorch_TILE = 4;
-static constexpr uint16_t groundLitTorch_TILE = 20;
+static constexpr uint16_t groundFlameTorch_TILE = 20;
+static constexpr uint16_t groundLitTorch_TILE = 84;
 
-static constexpr uint16_t alchemicCircleUL_TILE = 8;
-static constexpr uint16_t alchemicCircleUR_TILE = 12;
-static constexpr uint16_t alchemicCircleDL_TILE = 24;
-static constexpr uint16_t alchemicCircleDR_TILE = 28;
+static constexpr uint16_t alchemicCircleUL_TILE = 24;
+static constexpr uint16_t alchemicCircleUR_TILE = 28;
+static constexpr uint16_t alchemicCircleDL_TILE = 88;
+static constexpr uint16_t alchemicCircleDR_TILE = 92;
 
 // Hitboxes
 // Interactable (Blue)
-static constexpr uint16_t SIGN_NORMAL_TILE = 242;
-static constexpr uint16_t SIGN_MOSSED_TILE = 243;
-static constexpr uint16_t WORLD_CHEST_TILE = 26;
-static constexpr uint16_t D01_CHEST_TILE = 16;
-static constexpr uint16_t WARP_OPEN_CAVE_GND_TILE =  52; // Ground
-static constexpr uint16_t WARP_OPEN_CAVE_WTR_TILE = 196; // Water
-static constexpr uint16_t WARP_OPEN_CAVE_MFT_TILE =  84; // Mineshaft
+static constexpr uint16_t SIGN_NORMAL_TILE = 962;
+static constexpr uint16_t SIGN_MOSSED_TILE = 963;
+static constexpr uint16_t CHEST_NORMAL_TILE = 74;
+static constexpr uint16_t CHEST_BOSS_TILE = 80;
+static constexpr uint16_t WARP_OPEN_CAVE_GND_TILE = 196; // Ground
+static constexpr uint16_t WARP_OPEN_CAVE_WTR_TILE = 772; // Water
+static constexpr uint16_t WARP_OPEN_CAVE_MFT_TILE = 324; // Mineshaft
 // Damage (Red)
-static constexpr uint16_t TRAP_TILE = 27;
+static constexpr uint16_t TRAP_TILE = 158;
 
 /**
  * @brief Handles all core game logic, state updates, and main loop flags.
@@ -166,11 +166,11 @@ class GameLogic
          */
         const std::array<Enemy, 32> *getEnemyPool() const;
         /**
-         * @brief Gets the Key Item Sprite Position.
+         * @brief Gets the Key Item position.
          * 
-         * @return constant pointer to  SDL_Rect.
+         * @return int.
          */
-        const SDL_Rect *getKeySpritePos() const;
+        int getKeyItemPos() const;
 
         /**
          * @brief Checks if the main loop is currently active.
@@ -352,7 +352,7 @@ class GameLogic
         bool textBoxVisibility = false;
         bool isPlayerReading = false;
         std::string dialogueBox = ELEGANT_BOX;
-        SDL_Rect spriteKeyItem = { 0, 0, 16, 16 };
+        int holdItemIdx = 255;
 
         // Items
         std::array<Item, 16> permanentItemPool;

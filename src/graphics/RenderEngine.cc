@@ -471,8 +471,8 @@ void RenderEngine::render(GameLogic *game)
                 case TRAP_TILE:
                     color = { 255, 0, 0, 255 };
                     break;
-                case WORLD_CHEST_TILE:
-                case D01_CHEST_TILE:
+                case CHEST_NORMAL_TILE:
+                case CHEST_BOSS_TILE:
                 case SIGN_NORMAL_TILE:
                 case SIGN_MOSSED_TILE:
                     color = { 0, 255, 255, 255 };
@@ -481,7 +481,7 @@ void RenderEngine::render(GameLogic *game)
                 case WARP_OPEN_CAVE_WTR_TILE:
                 case WARP_OPEN_CAVE_MFT_TILE:
                 case WARP_OPEN_D01:
-                    color = { 255, 255, 255, 255 };
+                    color = { 230, 230, 230, 255 };
                     break;
                 case bush_TILE:
                     color = { 0, 0, 255, 255 };
@@ -576,14 +576,17 @@ void RenderEngine::render(GameLogic *game)
 
     if (player->getState() == StateMachine::ITEM_HOLD)
     {
+        const std::array<Item, 256> *itemPool = game->getItemPool();
+        
+        int idx = game->getKeyItemPos();
+        SDL_Rect tileTexture = (*itemPool)[idx].getSpritePos();
+        
+        int offset = (*itemPool)[idx].getOffset();
+
         SDL_Rect tilePos = playerPos;
-        tilePos.y -= 16 * scale;
-        SDL_RenderCopy(
-            renderer,
-            atlases[ITEM_ATLAS],
-            game->getKeySpritePos(),
-            &tilePos
-        );
+        tilePos.y -= (16 + offset) * scale;
+
+        SDL_RenderCopy(renderer, atlases[ITEM_ATLAS], &tileTexture, &tilePos);
     }
 
     // if (game->getState() == GameState::PLAYING)
