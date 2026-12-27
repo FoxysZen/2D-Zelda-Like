@@ -45,7 +45,14 @@ void Item::spawn(ItemType _type, const SDL_Rect &_position, SourceItem _src,
     floatUp = true;
     animationFrame = 0;
 
-    offsetPosY = -(position.x % 4);
+    float vel = 3.0f;
+    float width = 4.0f;
+    float frecX = 0.05f;
+    float frecY = 0.1f;
+
+    float ini = (position.x * frecX) + (position.y * frecY);
+
+    offsetPosY = std::sin(vel + ini) * width;
 }
 
 const SDL_Rect Item::getSpritePos() const

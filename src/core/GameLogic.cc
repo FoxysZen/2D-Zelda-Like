@@ -363,7 +363,7 @@ const std::array<Item, 256> *GameLogic::getItemPool() const
     return &itemPool;
 }
 
-const std::array<Item, 16> *GameLogic::getPermItemPool() const
+const std::array<Item, 128> *GameLogic::getPermItemPool() const
 {
     return &permanentItemPool;
 }
@@ -1021,7 +1021,7 @@ void GameLogic::addPermanentItem(ItemType type, const SDL_Rect &pos,
     permanentItemPool[permanentItemPoolIdx].spawn(itemType, pos, src, flag);
     permanentItemPool[permanentItemPoolIdx++].setCollision(&col);
 
-    if (permanentItemPoolIdx >= 16) permanentItemPoolIdx = 0;
+    if (permanentItemPoolIdx >= 128) permanentItemPoolIdx = 0;
 }
 
 void GameLogic::addEnemy(EnemyType type, const SDL_Rect &pos, AnyFlag flag, uint8_t puzzleId)

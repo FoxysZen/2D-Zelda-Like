@@ -199,7 +199,36 @@ class LevelManager
             // NPC, signs, locked doors...
             level.objectMap = {
                 { SIGN_NORMAL, 0, { 480, 544, 16, 16 }, true, false, { SIGN_HITBOX, TriggerEvent::MSG_SIGN_MOSS, TriggerType::INTERACTIVE, "", {}, "Cueva loka </up>\nNada más y nada menos.\nEres un </red>POBRE</>.", 0, DROP } },
-                { WARP_OPEN_CAVE_GND, 0, { 496, 528, 16, 16 }, true, false, { U_WARP_HITBOX, TriggerEvent::CHANGE_MAP, TriggerType::ON_ENTER, D01, { 64, 264, PLAYER_SIZE, PLAYER_SIZE } } } // Warp
+                { WARP_OPEN_CAVE_GND, 0, { 496, 528, 16, 16 }, true, false, { U_WARP_HITBOX, TriggerEvent::CHANGE_MAP, TriggerType::ON_ENTER, D01, { 64, 264, PLAYER_SIZE, PLAYER_SIZE } } }, // Warp
+                { 0, 0, { 336, 320, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
+                { 0, 0, { 352, 320, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
+                { 0, 0, { 368, 320, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
+                { 0, 0, { 384, 320, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
+                { 0, 0, { 400, 320, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
+
+                { 0, 0, { 336, 336, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
+                { 0, 0, { 352, 336, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
+                { 0, 0, { 368, 336, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
+                { 0, 0, { 384, 336, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
+                { 0, 0, { 400, 336, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
+
+                { 0, 0, { 336, 352, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
+                { 0, 0, { 352, 352, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
+                { 0, 0, { 368, 352, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
+                { 0, 0, { 384, 352, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
+                { 0, 0, { 400, 352, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
+
+                { 0, 0, { 336, 368, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
+                { 0, 0, { 352, 368, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
+                { 0, 0, { 368, 368, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
+                { 0, 0, { 384, 368, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
+                { 0, 0, { 400, 368, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
+
+                { 0, 0, { 336, 384, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
+                { 0, 0, { 352, 384, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
+                { 0, 0, { 368, 384, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
+                { 0, 0, { 384, 384, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
+                { 0, 0, { 400, 384, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
             };
 
             level.enemyMap = {

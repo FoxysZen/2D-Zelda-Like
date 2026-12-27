@@ -215,7 +215,7 @@ void RenderEngine::render(GameLogic *game)
     }
 
     // Permanent Items
-    const std::array<Item, 16> *permItemPool = game->getPermItemPool();
+    const std::array<Item, 128> *permItemPool = game->getPermItemPool();
     for (const Item &item : *permItemPool)
     {
         if (!item.isPickable()) continue;
@@ -521,7 +521,7 @@ void RenderEngine::render(GameLogic *game)
         }
 
         // Permanent Items
-        const std::array<Item, 16> *pItemPool = game->getPermItemPool();
+        const std::array<Item, 128> *pItemPool = game->getPermItemPool();
         for (const Item &item : *pItemPool)
         {
             if (!item.isPickable()) continue;

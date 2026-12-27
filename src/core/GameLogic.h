@@ -156,9 +156,9 @@ class GameLogic
         /**
          * @brief Gets the permanent Items Pool.
          * 
-         * @return constant pointer to std::array<Item, 16>.
+         * @return constant pointer to std::array<Item, 128>.
          */
-        const std::array<Item, 16> *getPermItemPool() const;
+        const std::array<Item, 128> *getPermItemPool() const;
         /**
          * @brief Gets the Enemy Pool.
          * 
@@ -355,7 +355,7 @@ class GameLogic
         int holdItemIdx = 255;
 
         // Items
-        std::array<Item, 16> permanentItemPool;
+        std::array<Item, 128> permanentItemPool;
         std::array<Item, 256> itemPool;
         uint8_t itemPoolIdx = 0;
         uint8_t permanentItemPoolIdx = 0;
