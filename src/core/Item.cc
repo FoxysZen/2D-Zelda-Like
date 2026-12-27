@@ -44,6 +44,8 @@ void Item::spawn(ItemType _type, const SDL_Rect &_position, SourceItem _src,
     offsetPosY = 0;
     floatUp = true;
     animationFrame = 0;
+
+    offsetPosY = -(position.x % 4);
 }
 
 const SDL_Rect Item::getSpritePos() const
