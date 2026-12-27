@@ -6,7 +6,6 @@
  */
 enum class MissionFlag
 {
-    KILL_ENEMIES,
     DUNGEON_01,
     COUNT
 };

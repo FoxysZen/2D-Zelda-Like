@@ -81,13 +81,15 @@ void Enemy::updateSprite()
 }
 
 
-void Enemy::spawn(EnemyType _type, const SDL_Rect &_position, AnyFlag _flag)
+void Enemy::spawn(EnemyType _type, const SDL_Rect &_position, AnyFlag _flag, 
+                  uint8_t _puzzleId)
 {
     type = _type;
     position = _position;
     rawPosX = static_cast<float>(position.x);
     rawPosY = static_cast<float>(position.y);
     flag = _flag;
+    puzzleId = _puzzleId;
 
     setDefaultStats(type);
 }
@@ -411,6 +413,11 @@ void Enemy::setState(StateMachine newState)
 
     state = newState;
     animationFrame = 0;
+}
+
+void Enemy::setActive(bool _active)
+{
+    active = _active;
 }
 
 bool Enemy::takeDamage(int amount)

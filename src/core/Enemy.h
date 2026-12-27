@@ -37,11 +37,13 @@ class Enemy
         /**
          * @brief Selects a free enemy or changes the oldest to match the new.
          * 
-         * @param _type The type of enemy to spawn.
-         * @param _pos  The in world position of the enemy.
-         * @param _flag The flag of the enemy.
+         * @param _type     The type of enemy to spawn.
+         * @param _pos      The in world position of the enemy.
+         * @param _flag     The flag of the enemy.
+         * @param _puzzleId The id of the puzzle.
          */
-        void spawn(EnemyType _type, const SDL_Rect &_position, AnyFlag _flag);
+        void spawn(EnemyType _type, const SDL_Rect &_position, AnyFlag _flag, 
+                   uint8_t _puzzleId);
         /**
          * @brief Moves the enemy in a certain direction.
          * 
@@ -186,6 +188,12 @@ class Enemy
          * @param newDir The new State of the enemy.
          */
         void setState(StateMachine newState);
+        /**
+         * @brief Sets the enemy as the new value of active.
+         * 
+         * @param _active The new state of active.
+         */
+        void setActive(bool _active);
 
         /**
          * @brief Substracts amount to the enemy health.
@@ -231,6 +239,7 @@ class Enemy
         SDL_Rect hurtBox = { 1, 2, 14, 13 }; // Receive damage
         SDL_Rect hitBox = { 4, 8, 8, 6 }; // Contact damage
         int followingRadius = 48;
+        uint8_t puzzleId = 0;
         float rawPosX = 32.0f, rawPosY = 32.0f;
         float subX = 0.0f, subY = 0.0f;
         float speed = 30.0f; // px/s

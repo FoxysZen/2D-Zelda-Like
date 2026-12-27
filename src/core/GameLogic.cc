@@ -46,9 +46,6 @@ void GameLogic::init(int _scale, int _screenWidth, int _screenHeight,
         currentMap->mapWidth * currentMap->tileSize,
         currentMap->mapHeight * currentMap->tileSize
     );
-
-    // Test enemy
-    enemyPool[0].spawn(EnemyType::SLIME, { 128, 128, 16, 16}, std::monostate{});
 }
 
 void GameLogic::update(const float &_deltaTime)
@@ -316,6 +313,25 @@ void GameLogic::loadLevel(const std::string &levelName)
     for (auto &trigger : triggers)
     {
         registerTriggerInGrid(&trigger);
+    }
+
+    enemyPoolIdx = 0;
+    for (const EnemyData &data : map->enemyMap)
+    {
+        enemyPool[enemyPoolIdx].spawn(
+            data.type,
+            data.position,
+            data.flag,
+            data.puzzleId
+        );
+
+        ++enemyPoolIdx;
+    }
+
+    size = enemyPool.size();
+    for (int i = enemyPoolIdx; i < size; ++i)
+    {
+        enemyPool[i].setActive(false);
     }
 }
 
@@ -997,7 +1013,7 @@ void GameLogic::addPermanentItem(ItemType type, const SDL_Rect &pos,
     if (permanentItemPoolIdx >= 16) permanentItemPoolIdx = 0;
 }
 
-void GameLogic::addEnemy(EnemyType type, const SDL_Rect &pos, AnyFlag flag)
+void GameLogic::addEnemy(EnemyType type, const SDL_Rect &pos, AnyFlag flag, uint8_t puzzleId)
 {
     EnemyType enemyType = type;
 
@@ -1005,12 +1021,12 @@ void GameLogic::addEnemy(EnemyType type, const SDL_Rect &pos, AnyFlag flag)
     {
         if (!enemy.isAlive())
         {
-            enemy.spawn(enemyType, pos, flag);
+            enemy.spawn(enemyType, pos, flag, puzzleId);
             return;
         }
     }
 
-    enemyPool[enemyPoolIdx++].spawn(enemyType, pos, flag);
+    enemyPool[enemyPoolIdx++].spawn(enemyType, pos, flag, puzzleId);
 
     if (enemyPoolIdx >= 16) enemyPoolIdx = 0;
 }

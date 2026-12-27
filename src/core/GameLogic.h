@@ -286,11 +286,13 @@ class GameLogic
         /**
          * @brief Adds an enemy in the enemyPool.
          * 
-         * @param type The type of the enemy.
-         * @param pos  The world position of the enemy.
-         * @param flag The flag of the enemy.
+         * @param type     The type of the enemy.
+         * @param pos      The world position of the enemy.
+         * @param flag     The flag of the enemy.
+         * @param puzzleId The id of the puzzle.
          */
-        void addEnemy(EnemyType type, const SDL_Rect &pos, AnyFlag flag);
+        void addEnemy(EnemyType type, const SDL_Rect &pos, AnyFlag flag, 
+                      uint8_t puzzleId);
 
         /**
          * @brief Action that prints a msg in the textBox.

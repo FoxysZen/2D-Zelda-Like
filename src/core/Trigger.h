@@ -15,7 +15,9 @@ enum TriggerType
     ON_ENTER,
     ON_EXIT,
     ON_ATTACK,
-    INTERACTIVE
+    INTERACTIVE,
+    ON_FIRE,
+    ON_WATER
 };
 
 /**
