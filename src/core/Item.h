@@ -47,9 +47,9 @@ class Item
         /**
          * @brief Selects a free item or changes the oldest to match the new.
          * 
-         * @param _type         The type of item to spawn.
-         * @param _position     The in world position of the item.
-         * @param _src          The source of the item.
+         * @param _type     The type of item to spawn.
+         * @param _position The in world position of the item.
+         * @param _src      The source of the item.
          */
         void spawn(ItemType _type, const SDL_Rect &_position, SourceItem _src,
                    AnyFlag _flag);

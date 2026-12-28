@@ -42,17 +42,16 @@ void Item::spawn(ItemType _type, const SDL_Rect &_position, SourceItem _src,
 
     floatTimer = 0.0f;
     offsetPosY = 0;
-    floatUp = true;
     animationFrame = 0;
-
-    float vel = 3.0f;
+    
     float width = 4.0f;
-    float frecX = 0.05f;
-    float frecY = 0.1f;
-
-    float ini = (position.x * frecX) + (position.y * frecY);
-
-    offsetPosY = std::sin(vel + ini) * width;
+    float frecX = 0.07f;
+    float frecY = 0.11f;
+    
+    float phase = (position.x * frecX) + (position.y * frecY);
+    
+    floatUp = std::cos(phase) >= 0.0f;
+    offsetPosY = std::sin(phase) * width;
 }
 
 const SDL_Rect Item::getSpritePos() const

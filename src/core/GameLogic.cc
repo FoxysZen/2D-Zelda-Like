@@ -1024,7 +1024,8 @@ void GameLogic::addPermanentItem(ItemType type, const SDL_Rect &pos,
     if (permanentItemPoolIdx >= 128) permanentItemPoolIdx = 0;
 }
 
-void GameLogic::addEnemy(EnemyType type, const SDL_Rect &pos, AnyFlag flag, uint8_t puzzleId)
+void GameLogic::addEnemy(EnemyType type, const SDL_Rect &pos, AnyFlag flag,
+                         uint8_t puzzleId)
 {
     EnemyType enemyType = type;
 
