@@ -19,12 +19,6 @@
 constexpr SDL_Rect SMALL_SHADOW { 16, 32, 16, 16 };
 constexpr SDL_Rect BIG_SHADOW { 32, 32, 16, 16 };
 
-enum Atlas
-{
-    OVER_WORLD_01,
-    DUNGEON_01
-};
-
 /**
  * @brief Handles window creation, SDL renderer setup, and drawing operations.
  */
@@ -117,8 +111,6 @@ class RenderEngine
 
         int scale;
         int screenWidth, screenHeight;
-
-        Atlas currentMapAtlas = OVER_WORLD_01;
 
         std::unordered_map<std::string, SDL_Texture*> atlases;
 };

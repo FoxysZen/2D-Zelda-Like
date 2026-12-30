@@ -1,10 +1,12 @@
 #include "GameLogic.h"
+#include "ClayPot.h"
 #include "Enemy.h"
 #include "GameFlags.h"
 #include "../GlobalEnums.h"
 #include "Item.h"
 #include "Player.h"
 #include "SaveManager.h"
+#include "Trigger.h"
 #include <SDL2/SDL_rect.h>
 #include <cstddef>
 #include <variant>
@@ -229,6 +231,11 @@ void GameLogic::updateAnimations()
         if(!item.isPickable()) continue;
         item.updateItem(deltaTime);
     }
+
+    for (ClayPot &pot : clayPotPool)
+    {
+        if (pot.isActive()) pot.update(deltaTime);
+    }
 }
 
 void GameLogic::loadLevel(const std::string &levelName)
@@ -253,7 +260,7 @@ void GameLogic::loadLevel(const std::string &levelName)
 
     size_t objMapSize = map->objectMap.size();
     triggers.reserve(objMapSize + bushCount);
-
+    potIdx = 0;
     for (size_t i = 0; i < objMapSize; ++i)
     {
         const AnyFlag &flag = map->objectMap[i].trigger.flag;
@@ -288,18 +295,26 @@ void GameLogic::loadLevel(const std::string &levelName)
 
         if (test) continue;
 
+        if (map->objectMap[i].tileId == CLAY_POT_TILE)
+        {            
+            clayPotPool[potIdx].init(map->objectMap[i].position, 
+                                     WORLD_ATLAS_WIDTH, map->tileSize);
+        }
+
         triggers.push_back(createTriggerFromData(map->objectMap[i], i));
     }
 
     int size = map->decorationMap.size();
     for (int i = 0; i < size; ++i)
     {
+        int width = map->mapWidth;
+        int tileSize = map->tileSize;
         if (map->decorationMap[i] == BUSH_TILE)
         {
-            triggers.push_back(createBushTrigger(i, map->mapWidth,
-                                                    map->tileSize, true));
-            triggers.push_back(createBushTrigger(i, map->mapWidth,
-                                                    map->tileSize, false));
+            triggers.push_back(createBushTrigger(i, width,
+                                                    tileSize, true));
+            triggers.push_back(createBushTrigger(i, width,
+                                                    tileSize, false));
         }
     }
 
@@ -366,6 +381,11 @@ const std::array<Item, 256> *GameLogic::getItemPool() const
 const std::array<Item, 128> *GameLogic::getPermItemPool() const
 {
     return &permanentItemPool;
+}
+
+const std::array<ClayPot, 32> *GameLogic::getClayPotPool() const
+{
+    return &clayPotPool;
 }
 
 const std::array<Enemy, 32> *GameLogic::getEnemyPool() const
@@ -843,6 +863,15 @@ TriggerZone GameLogic::createTriggerFromData(const ObjectData &data, size_t i)
                 // Change sprite to opened chest
                 triggers[i].setTileId(data.tileId + 1);
                 setFlag(data.trigger.flag);
+            };
+            break;
+        case TriggerEvent::CLAY_POT:
+            action = [this, data, idx = potIdx++](TriggerZone *) {
+                // Break pot
+                clayPotPool[idx].startBreakAnim();
+                // Drop item
+                this->addTemporalItem(data.trigger.itemType, data.position, 
+                                SourceItem::GROUND_ITEM, std::monostate {});
             };
             break;
         case TriggerEvent::NONE:

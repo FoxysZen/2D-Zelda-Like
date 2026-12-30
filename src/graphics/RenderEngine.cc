@@ -1,5 +1,6 @@
 #include "RenderEngine.h"
 #include "LevelManager.h"
+#include "TileIds.h"
 #include "UiManager.h"
 #include <SDL2/SDL_rect.h>
 #include <SDL2/SDL_render.h>
@@ -186,7 +187,8 @@ void RenderEngine::render(GameLogic *game)
         if (!data.isEnabled() || data.getTileId() == 0) continue;
         
         uint16_t tileId = data.getTileId();
-        if (tileId == bush_TILE || tileId == cutBush_TILE) continue;
+        if (tileId == BUSH_TILE || tileId == BUSH_TILE + 1 || 
+            tileId == CLAY_POT_TILE) continue;
         
         int animate = hasAnimation(tileId);
 
@@ -272,6 +274,24 @@ void RenderEngine::render(GameLogic *game)
         
         SDL_RenderCopy(renderer, atlases[ITEM_ATLAS], shadow, &shadowPos);
         SDL_RenderCopy(renderer, atlases[ITEM_ATLAS], &tileTexture, &tilePos);
+    }
+
+    // Render Clay Pots
+    const std::array<ClayPot, 32> *clayPotPool = game->getClayPotPool();
+    for (const ClayPot &pot : *clayPotPool)
+    {
+        if (!pot.isActive()) continue;
+
+        SDL_Rect spritePos = pot.getSpritePos();
+        const SDL_Rect *position = pot.getPosition();
+        SDL_Rect tilePos = {
+            (position->x - viewPort.x) * scale,
+            (position->y - viewPort.y) * scale,
+            position->w * scale,
+            position->h * scale
+        };
+
+        SDL_RenderCopy(renderer, atlases[mapAtlas], &spritePos, &tilePos);
     }
 
     // Render Enemies
@@ -480,10 +500,11 @@ void RenderEngine::render(GameLogic *game)
                 case WARP_OPEN_CAVE_GND_TILE:
                 case WARP_OPEN_CAVE_WTR_TILE:
                 case WARP_OPEN_CAVE_MFT_TILE:
-                case WARP_OPEN_D01:
+                case WARP_OPEN_D_TILE:
                     color = { 230, 230, 230, 255 };
                     break;
-                case bush_TILE:
+                case BUSH_TILE:
+                case CLAY_POT_TILE:
                     color = { 0, 0, 255, 255 };
                     break;
             }
@@ -724,53 +745,40 @@ int RenderEngine::hasAnimation(uint16_t tileId) const
 {
     bool animated = false;
 
-    if (currentMapAtlas == OVER_WORLD_01)
+    switch (tileId)
     {
-        switch (tileId)
-        {
-            case waterFull_TILE:
-            
-            case waterInsideCornerUL_TILE:
-            case waterInsideCornerDL_TILE:
-            case waterInsideCornerUR_TILE:
-            case waterInsideCornerDR_TILE:
-            
-            case waterOutsideCornerUL_TILE:
-            case waterOutsideCornerDL_TILE:
-            case waterOutsideCornerUR_TILE:
-            case waterOutsideCornerDR_TILE:
-            
-            case waterSideU_TILE:
-            case waterSideL_TILE:
-            case waterSideR_TILE:
-            case waterSideD_TILE:
-            
-            case blueFlower_TILE:
-            case whiteFlower_TILE:
-            case redMushroom_TILE:
-                animated = true;
-                break;
-            default:
-                animated = false;
-                break;
-        }
-    }
-    else if (currentMapAtlas == DUNGEON_01)
-    {
-        switch (tileId)
-        {
-            case groundLitTorch_TILE:
-            case groundFlameTorch_TILE:
-            case alchemicCircleUL_TILE:
-            case alchemicCircleUR_TILE:
-            case alchemicCircleDL_TILE:
-            case alchemicCircleDR_TILE:
-                animated = true;
-                break;
-            default:
-                animated = false;
-                break;
-        }
+        case waterFull_TILE:
+        
+        case waterInsideCornerUL_TILE:
+        case waterInsideCornerDL_TILE:
+        case waterInsideCornerUR_TILE:
+        case waterInsideCornerDR_TILE:
+        
+        case waterOutsideCornerUL_TILE:
+        case waterOutsideCornerDL_TILE:
+        case waterOutsideCornerUR_TILE:
+        case waterOutsideCornerDR_TILE:
+        
+        case waterSideU_TILE:
+        case waterSideL_TILE:
+        case waterSideR_TILE:
+        case waterSideD_TILE:
+        
+        case blueFlower_TILE:
+        case whiteFlower_TILE:
+        case redMushroom_TILE:
+
+        case groundLitTorch_TILE:
+        case groundFlameTorch_TILE:
+        case alchemicCircleUL_TILE:
+        case alchemicCircleUR_TILE:
+        case alchemicCircleDL_TILE:
+        case alchemicCircleDR_TILE:
+            animated = true;
+            break;
+        default:
+            animated = false;
+            break;
     }
 
     return animated;
@@ -778,12 +786,6 @@ int RenderEngine::hasAnimation(uint16_t tileId) const
 
 void RenderEngine::setMapAtlas(const std::string &s)
 {
-    if (s == "assets/worldAtlas/worldAtlas_1.png")
-        currentMapAtlas = OVER_WORLD_01;
-    else if (s == "assets/worldAtlas/dungeonAtlas_1.png")
-        currentMapAtlas = DUNGEON_01;
-    else currentMapAtlas = OVER_WORLD_01;
-
     if (atlases.find(s) == atlases.end()) // If the texture is not loaded
     {
         loadTexture(s);

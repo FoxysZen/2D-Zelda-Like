@@ -4,6 +4,7 @@
 #include <functional>
 #include "../input/InputManager.h"
 #include <iostream>
+#include "ClayPot.h"
 #include "Enemy.h"
 #include "Item.h"
 #include "PhysicsSystem.h"
@@ -12,6 +13,7 @@
 #include <SDL2/SDL_scancode.h>
 #include <SDL2/SDL_stdinc.h>
 #include <string>
+#include "ClayPot.h"
 #include "SaveManager.h"
 #include "Tilemap.h"
 #include "Trigger.h"
@@ -24,53 +26,6 @@
 #define SIGN_MOSS_BOX "assets/UI/dialogue_box/dialogue_box_sign_moss.png"
 #define SIGN_WOOD_BOX "assets/UI/dialogue_box/dialogue_box_sign_wood.png"
 #define SIGN_WOOD_MOSS_BOX "assets/UI/dialogue_box/dialogue_box_sign_wood_moss.png"
-
-// Tile IDs
-// Water tile
-static constexpr uint16_t waterFull_TILE = 972;
-// Water inside
-static constexpr uint16_t waterInsideCornerUL_TILE = 844;
-static constexpr uint16_t waterInsideCornerDL_TILE = 908;
-static constexpr uint16_t waterInsideCornerUR_TILE = 846;
-static constexpr uint16_t waterInsideCornerDR_TILE = 910;
-// Water outside
-static constexpr uint16_t waterOutsideCornerUL_TILE = 838;
-static constexpr uint16_t waterOutsideCornerDL_TILE = 966;
-static constexpr uint16_t waterOutsideCornerUR_TILE = 842;
-static constexpr uint16_t waterOutsideCornerDR_TILE = 970;
-// Water sides
-static constexpr uint16_t waterSideU_TILE = 840;
-static constexpr uint16_t waterSideL_TILE = 902;
-static constexpr uint16_t waterSideR_TILE = 906;
-static constexpr uint16_t waterSideD_TILE = 968;
-
-// Flora
-static constexpr uint16_t blueFlower_TILE  = 6;
-static constexpr uint16_t whiteFlower_TILE = 70;
-static constexpr uint16_t redMushroom_TILE = 134;
-static constexpr uint16_t bush_TILE = 10;
-static constexpr uint16_t cutBush_TILE = 11;
-
-// Dungeon
-static constexpr uint16_t groundFlameTorch_TILE = 20;
-static constexpr uint16_t groundLitTorch_TILE = 84;
-
-static constexpr uint16_t alchemicCircleUL_TILE = 24;
-static constexpr uint16_t alchemicCircleUR_TILE = 28;
-static constexpr uint16_t alchemicCircleDL_TILE = 88;
-static constexpr uint16_t alchemicCircleDR_TILE = 92;
-
-// Hitboxes
-// Interactable (Blue)
-static constexpr uint16_t SIGN_NORMAL_TILE = 962;
-static constexpr uint16_t SIGN_MOSSED_TILE = 963;
-static constexpr uint16_t CHEST_NORMAL_TILE = 74;
-static constexpr uint16_t CHEST_BOSS_TILE = 80;
-static constexpr uint16_t WARP_OPEN_CAVE_GND_TILE = 196; // Ground
-static constexpr uint16_t WARP_OPEN_CAVE_WTR_TILE = 772; // Water
-static constexpr uint16_t WARP_OPEN_CAVE_MFT_TILE = 324; // Mineshaft
-// Damage (Red)
-static constexpr uint16_t TRAP_TILE = 158;
 
 /**
  * @brief Handles all core game logic, state updates, and main loop flags.
@@ -160,6 +115,12 @@ class GameLogic
          */
         const std::array<Item, 128> *getPermItemPool() const;
         /**
+         * @brief Gets the Clay Pot Pool.
+         * 
+         * @return const std::array<ClayPot, 32>* 
+         */
+        const std::array<ClayPot, 32> *getClayPotPool() const;
+        /**
          * @brief Gets the Enemy Pool.
          * 
          * @return constant pointer to std::array<Enemy, 16>.
@@ -240,7 +201,7 @@ class GameLogic
          * 
          * @param i        The position of the bush in the vector.
          * @param width    The width of the map.
-         * @param tileSize The height of the map.
+         * @param tileSize The size of the tiles of the map.
          * @param oneShot  One execution trigger.
          * @return TriggerZone 
          */
@@ -249,14 +210,25 @@ class GameLogic
         /**
          * @brief Create a Chest Trigger.
          * 
-         * @param i        The position of the bush in the vector.
+         * @param i        The position of the chest in the vector.
          * @param width    The width of the map.
-         * @param tileSize The height of the map.
+         * @param tileSize The size of the tiles of the map.
          * @param item     Type of item to drop.
          * @return TriggerZone 
          */
         TriggerZone createChestTrigger(int i, int width, int tileSize, 
                                        ItemType item);
+        /**
+         * @brief Creates a clay pot Trigger.
+         * 
+         * @param i        The position of the clay pot in the vector.
+         * @param width    The width of the map.
+         * @param tileSize The size of the tiles of the map.
+         * @param clayPot  The clay pot assigned to this trigger.
+         * @return TriggerZone 
+         */
+        TriggerZone createClayPotTrigger(int i, int width, int tileSize,
+                                         ClayPot &clayPot);
         /**
          * @brief Updates the stats of the game accordingly to the item obtained.
          * 
@@ -360,12 +332,12 @@ class GameLogic
         uint8_t itemPoolIdx = 0;
         uint8_t permanentItemPoolIdx = 0;
 
+        std::array<ClayPot, 32> clayPotPool;
+        int potIdx = 0;
+
         // Enemies
         std::array<Enemy, 32> enemyPool;
         uint8_t enemyPoolIdx = 0;
 
         std::unordered_set<Enemy *> attackedEnemies;
-
-        // Trigger tiles
-        static constexpr uint16_t BUSH_TILE = 10;
 };

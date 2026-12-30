@@ -6,6 +6,7 @@
 #include <SDL2/SDL_rect.h>
 #include "../core/SaveManager.h"
 #include <string>
+#include "TileIds.h"
 #include "../core/Trigger.h"
 #include <variant>
 #include <vector>
@@ -13,30 +14,9 @@
 #define W01 "test"
 #define D01 "testDungeon"
 
-#define WORLD_ATLAS_1 "assets/worldAtlas/worldAtlas_1.png"
 #define WORLD_ATLAS "assets/worldAtlas/worldAtlas.png"
+#define WORLD_ATLAS_1 "assets/worldAtlas/worldAtlas_1.png"
 #define DUNGEON_ATLAS_1 "assets/worldAtlas/dungeonAtlas_1.png"
-
-const SDL_Rect U_WARP_HITBOX = { 0, 0, 16, 8 };
-const SDL_Rect D_WARP_HITBOX = { 0, 12, 16, 8 };
-const SDL_Rect L_WARP_HITBOX = { 0, 0, 8, 16 };
-const SDL_Rect R_WARP_HITBOX = { 8, 0, 8, 16 };
-const SDL_Rect ITEM_HITBOX = { 4, 4, 12, 12 };
-const SDL_Rect SIGN_HITBOX = { -4, -4, 24, 24 };
-const SDL_Rect DAMAGE_HITBOX = { 2, 2, 12, 12 };
-const SDL_Rect CHEST_HITBOX = { 0, 0, 16, 20 };
-const uint16_t PLAYER_SIZE = 16;
-
-const uint16_t SIGN_NORMAL = 962;
-const uint16_t SIGN_MOSSED = 963;
-const uint16_t CHEST_NORMAL = 74;
-const uint16_t CHEST_BOSS = 80;
-const uint16_t WARP_OPEN_CAVE_GND = 196; // Ground
-const uint16_t WARP_OPEN_CAVE_WTR = 772; // Water
-const uint16_t WARP_OPEN_CAVE_MFT = 324; // Mineshaft
-const uint16_t WARP_OPEN_D01 = 542;
-
-const uint16_t TRAP = 158;
 
 /**
  * @brief Identifies the type of event the trigger will do.
@@ -52,7 +32,8 @@ enum TriggerEvent
     MSG_NPC,
     TAKE_DMG,
     HEAL,
-    CHEST
+    CHEST,
+    CLAY_POT
 };
 
 /**
@@ -198,8 +179,8 @@ class LevelManager
 
             // NPC, signs, locked doors...
             level.objectMap = {
-                { SIGN_NORMAL, 0, { 480, 544, 16, 16 }, true, false, { SIGN_HITBOX, TriggerEvent::MSG_SIGN_MOSS, TriggerType::INTERACTIVE, "", {}, "Cueva loka </up>\nNada más y nada menos.\nEres un </red>POBRE</>.", 0, DROP } },
-                { WARP_OPEN_CAVE_GND, 0, { 496, 528, 16, 16 }, true, false, { U_WARP_HITBOX, TriggerEvent::CHANGE_MAP, TriggerType::ON_ENTER, D01, { 64, 264, PLAYER_SIZE, PLAYER_SIZE } } }, // Warp
+                { SIGN_NORMAL_TILE, 0, { 480, 544, 16, 16 }, true, false, { SIGN_HITBOX, TriggerEvent::MSG_SIGN_MOSS, TriggerType::INTERACTIVE, "", {}, "Cueva loka </up>\nNada más y nada menos.\nEres un </red>POBRE</>.", 0, DROP } },
+                { WARP_OPEN_CAVE_GND_TILE, 0, { 496, 528, 16, 16 }, true, false, { U_WARP_HITBOX, TriggerEvent::CHANGE_MAP, TriggerType::ON_ENTER, D01, { 64, 264, PLAYER_SIZE, PLAYER_SIZE } } }, // Warp
                 { 0, 0, { 336, 320, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
                 { 0, 0, { 352, 320, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
                 { 0, 0, { 368, 320, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
@@ -229,6 +210,9 @@ class LevelManager
                 { 0, 0, { 368, 384, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
                 { 0, 0, { 384, 384, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
                 { 0, 0, { 400, 384, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
+                
+                { CLAY_POT_TILE, 0, { 416, 384, 16, 16 }, true, false, { NORMAL_HITBOX, TriggerEvent::CLAY_POT, TriggerType::ON_ATTACK, "", {}, "", 0, DROP, std::monostate {}, true }}, // ITEM
+                { CLAY_POT_TILE, 0, { 400, 400, 16, 16 }, true, false, { NORMAL_HITBOX, TriggerEvent::CLAY_POT, TriggerType::ON_ATTACK, "", {}, "", 0, DROP, std::monostate {}, true }}, // ITEM
             };
 
             level.enemyMap = {
@@ -462,8 +446,8 @@ class LevelManager
 
             // NPC, signs, locked doors...
             level.objectMap = {
-                { WARP_OPEN_D01, 0, { 64, 272, 16, 16 }, true, false, { D_WARP_HITBOX, TriggerEvent::CHANGE_MAP, TriggerType::ON_ENTER, W01, { 496, 528, PLAYER_SIZE, PLAYER_SIZE }, } }, // Warp
-                { CHEST_BOSS, 0, { 112, 48, 16, 16 }, true, false, { CHEST_HITBOX, TriggerEvent::CHEST, TriggerType::INTERACTIVE, "", {}, "", 1, HEART_CONTAINER, ChestFlag::D01_ENTRY, true } }, // CHEST
+                { WARP_OPEN_D_TILE, 0, { 64, 272, 16, 16 }, true, false, { D_WARP_HITBOX, TriggerEvent::CHANGE_MAP, TriggerType::ON_ENTER, W01, { 496, 528, PLAYER_SIZE, PLAYER_SIZE }, } }, // Warp
+                { CHEST_BOSS_TILE, 0, { 112, 48, 16, 16 }, true, false, { CHEST_HITBOX, TriggerEvent::CHEST, TriggerType::INTERACTIVE, "", {}, "", 1, HEART_CONTAINER, ChestFlag::D01_ENTRY, true } }, // CHEST
                 { 0, 0, { 250, 75, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE, std::monostate {}, true }}, // ITEM
                 { 0, 0, { 264, 85, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, HEART_PIECE, std::monostate {}, true }}, // ITEM
                 { 0, 0, { 200, 75, 16, 16 }, true, true, { ITEM_HITBOX, TriggerEvent::NONE, TriggerType::INTERACTIVE, "", {}, "", 0, RUPEE_PINK, std::monostate {}, true }}, // ITEM
